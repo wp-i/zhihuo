@@ -1,0 +1,715 @@
+{
+  "lessons": [
+    {
+      "id": "clean",
+      "name": "清理输入",
+      "branch": "字符串",
+      "symbol": "trim",
+      "minutes": "1–3",
+      "lane": 0,
+      "tier": 0,
+      "deps": [],
+      "fn": "cleanTitle",
+      "signature": "cleanTitle(raw)",
+      "brief": "粘贴任务名时经常会多出空格。返回去掉首尾空白的字符串，保留中间的空格。全是空白时返回空字符串。",
+      "syntax": "字符串方法",
+      "idea": "trim() 返回一个新字符串。把它作为返回值交给添加任务的函数。",
+      "snippet": "\"  A  B \".trim()  →  \"A  B\"",
+      "role": "运行会把「  补上封面署名  」粘贴进输入框。看引号内的首尾空格有没有被去掉。",
+      "hints": [
+        "raw 是输入框里的原文。先写 return raw，观察任务名和引号之间的空隙。",
+        "在 raw 后调用 .trim()，记得加上圆括号。"
+      ],
+      "starter": "function cleanTitle(raw) {\n  \n}",
+      "reference": "function cleanTitle(raw) {\n  return raw.trim();\n}",
+      "cases": [
+        {
+          "label": "清理两端",
+          "args": [
+            "  补上封面署名  "
+          ],
+          "expected": "补上封面署名"
+        },
+        {
+          "label": "保留中间的空格",
+          "args": [
+            "  第  2 版 "
+          ],
+          "expected": "第  2 版"
+        },
+        {
+          "label": "换行和制表符",
+          "args": [
+            "\t草稿\n"
+          ],
+          "expected": "草稿"
+        },
+        {
+          "label": "只有空白",
+          "args": [
+            "  \t "
+          ],
+          "expected": ""
+        },
+        {
+          "label": "空输入",
+          "args": [
+            ""
+          ],
+          "expected": ""
+        }
+      ]
+    },
+    {
+      "id": "add",
+      "name": "添加任务",
+      "branch": "数组与对象",
+      "symbol": "object",
+      "minutes": "3–6",
+      "lane": 0,
+      "tier": 1,
+      "deps": [
+        "clean"
+      ],
+      "fn": "addTask",
+      "signature": "addTask(tasks, text, id)",
+      "brief": "先用 cleanTitle(text) 清理输入。标题为空时返回原列表，否则在末尾添加 { id, title, done: false }。返回列表，保留原有任务。",
+      "syntax": "把对象追加到数组",
+      "idea": "id 由清单提供。concat 会把新对象接在已有数组后面，返回一份新数组。",
+      "snippet": "items.concat({ id: 3, title: \"补上封面署名\", done: false })",
+      "role": "运行后会添加一条新任务。再手动输入几个空格，确认不会新增空行。",
+      "hints": [
+        "用 const title = cleanTitle(text) 接住清理后的标题。",
+        "标题为空时提前返回 tasks。有内容时把新对象追加到 tasks。"
+      ],
+      "starter": "function addTask(tasks, text, id) {\n  \n}",
+      "reference": "function addTask(tasks, text, id) {\n  const title = cleanTitle(text);\n  return title ? tasks.concat({ id, title, done: false }) : tasks;\n}",
+      "cases": [
+        {
+          "label": "保留原来的顺序",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "  补上封面署名  ",
+            3
+          ],
+          "expected": [
+            {
+              "id": 1,
+              "title": "核对片名",
+              "done": true
+            },
+            {
+              "id": 2,
+              "title": "复核章节跳转",
+              "done": false
+            },
+            {
+              "id": 3,
+              "title": "补上封面署名",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "从空列表开始",
+          "args": [
+            [],
+            "  补上封面署名 ",
+            3
+          ],
+          "expected": [
+            {
+              "id": 3,
+              "title": "补上封面署名",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "忽略纯空白",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            " \t ",
+            5
+          ],
+          "expected": [
+            {
+              "id": 1,
+              "title": "核对片名",
+              "done": true
+            },
+            {
+              "id": 2,
+              "title": "复核章节跳转",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "同名任务也有自己的编号",
+          "args": [
+            [
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "复核章节跳转",
+            7
+          ],
+          "expected": [
+            {
+              "id": 2,
+              "title": "复核章节跳转",
+              "done": false
+            },
+            {
+              "id": 7,
+              "title": "复核章节跳转",
+              "done": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toggle",
+      "name": "切换勾选",
+      "branch": "按编号更新",
+      "symbol": "layers",
+      "minutes": "4–7",
+      "lane": 1,
+      "tier": 0,
+      "deps": [],
+      "fn": "toggleTask",
+      "signature": "toggleTask(tasks, id)",
+      "brief": "点击任务时，只有 id 匹配的那一项要反转 done。返回整个数组，保留标题和顺序。找不到该编号时保持原样。",
+      "syntax": "逐项映射",
+      "idea": "map 的回调为每个位置返回一个值。用 ! 翻转布尔值，复制对象时可以只覆盖某个字段。",
+      "snippet": "items.map(t => ({ ...t, done: !t.done }))",
+      "role": "运行会点选「复核章节跳转」。再点一次同一行，应当能撤销勾选。",
+      "hints": [
+        "上面的示例会翻转所有项。先判断 t.id 是否等于传入的 id。",
+        "编号不同就返回原来的 t，只有匹配时才创建新对象。"
+      ],
+      "starter": "function toggleTask(tasks, id) {\n  \n}",
+      "reference": "function toggleTask(tasks, id) {\n  return tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);\n}",
+      "cases": [
+        {
+          "label": "只勾选目标",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            2
+          ],
+          "expected": [
+            {
+              "id": 1,
+              "title": "核对片名",
+              "done": true
+            },
+            {
+              "id": 2,
+              "title": "复核章节跳转",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "取消勾选",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            1
+          ],
+          "expected": [
+            {
+              "id": 1,
+              "title": "核对片名",
+              "done": false
+            },
+            {
+              "id": 2,
+              "title": "复核章节跳转",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "没有这个编号",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            9
+          ],
+          "expected": [
+            {
+              "id": 1,
+              "title": "核对片名",
+              "done": true
+            },
+            {
+              "id": 2,
+              "title": "复核章节跳转",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "同名不同项",
+          "args": [
+            [
+              {
+                "id": 3,
+                "title": "补上封面署名",
+                "done": false
+              },
+              {
+                "id": 7,
+                "title": "补上封面署名",
+                "done": false
+              }
+            ],
+            7
+          ],
+          "expected": [
+            {
+              "id": 3,
+              "title": "补上封面署名",
+              "done": false
+            },
+            {
+              "id": 7,
+              "title": "补上封面署名",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "空列表",
+          "args": [
+            [],
+            1
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "id": "filter",
+      "name": "筛选任务",
+      "branch": "筛选数组",
+      "symbol": "line",
+      "minutes": "3–5",
+      "lane": 2,
+      "tier": 0,
+      "deps": [],
+      "fn": "visibleTasks",
+      "signature": "visibleTasks(tasks, filter)",
+      "brief": "根据 filter 返回要显示的任务数组。all 显示全部，open 只显示未完成，done 只显示已完成。保留原顺序。",
+      "syntax": "用条件留下需要的项",
+      "idea": "filter 的回调对每一项返回 true 或 false。返回 true 的项才会留在结果中。",
+      "snippet": "items.filter(t => t.id > 2)",
+      "role": "运行会切到「已完成」。再切回「全部」，未完成的项应该仍然在。",
+      "hints": [
+        "先处理 all。这时可以直接返回 tasks。",
+        "每一条任务都有布尔值 done。未完成对应 !t.done。"
+      ],
+      "starter": "function visibleTasks(tasks, filter) {\n  \n}",
+      "reference": "function visibleTasks(tasks, filter) {\n  if (filter === \"all\") return tasks;\n  return tasks.filter(t => filter === \"done\" ? t.done : !t.done);\n}",
+      "cases": [
+        {
+          "label": "只看已完成",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "done"
+          ],
+          "expected": [
+            {
+              "id": 1,
+              "title": "核对片名",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "只看未完成",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              },
+              {
+                "id": 3,
+                "title": "补上封面署名",
+                "done": false
+              }
+            ],
+            "open"
+          ],
+          "expected": [
+            {
+              "id": 2,
+              "title": "复核章节跳转",
+              "done": false
+            },
+            {
+              "id": 3,
+              "title": "补上封面署名",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "全部保留",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "all"
+          ],
+          "expected": [
+            {
+              "id": 1,
+              "title": "核对片名",
+              "done": true
+            },
+            {
+              "id": 2,
+              "title": "复核章节跳转",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "没有符合条件的项",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": true
+              }
+            ],
+            "open"
+          ],
+          "expected": []
+        },
+        {
+          "label": "空列表",
+          "args": [
+            [],
+            "done"
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "name": "组装交互清单",
+      "branch": "事件与状态",
+      "symbol": "check",
+      "minutes": "6–12",
+      "lane": 1,
+      "tier": 2,
+      "deps": [
+        "add",
+        "toggle",
+        "filter"
+      ],
+      "fn": "updateBoard",
+      "signature": "updateBoard(tasks, filter, event)",
+      "brief": "把三个操作接起来。add 和 toggle 更新 tasks，filter 把筛选项改成 event.value。返回 { tasks, filter }，界面会调用 visibleTasks 来显示结果。",
+      "syntax": "一次操作就是一个事件",
+      "idea": "event.type 决定要做什么。切换筛选时要保留完整列表，否则切回「全部」时会丢任务。",
+      "snippet": "add     { type: \"add\", text: \"补上封面署名\", id: 3 }\ntoggle  { type: \"toggle\", id: 2 }\nfilter  { type: \"filter\", value: \"done\" }",
+      "role": "运行先添加任务。接着勾选它，切换筛选，再打开自己的清单。",
+      "hints": [
+        "调用 addTask(tasks, event.text, event.id) 或 toggleTask(tasks, event.id)，把返回值赋给 tasks。",
+        "筛选事件只需要写 filter = event.value。最后一起返回 tasks 和 filter。"
+      ],
+      "starter": "function updateBoard(tasks, filter, event) {\n  if (event.type === \"add\") {\n    \n  } else if (event.type === \"toggle\") {\n    \n  } else if (event.type === \"filter\") {\n    \n  }\n  return { tasks, filter };\n}",
+      "reference": "function updateBoard(tasks, filter, event) {\n  if (event.type === \"add\") tasks = addTask(tasks, event.text, event.id);\n  if (event.type === \"toggle\") tasks = toggleTask(tasks, event.id);\n  if (event.type === \"filter\") filter = event.value;\n  return { tasks, filter };\n}",
+      "cases": [
+        {
+          "label": "添加并保留筛选",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "all",
+            {
+              "type": "add",
+              "text": "  补上封面署名  ",
+              "id": 3
+            }
+          ],
+          "expected": {
+            "tasks": [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              },
+              {
+                "id": 3,
+                "title": "补上封面署名",
+                "done": false
+              }
+            ],
+            "filter": "all"
+          }
+        },
+        {
+          "label": "勾选后保留筛选",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "all",
+            {
+              "type": "toggle",
+              "id": 2
+            }
+          ],
+          "expected": {
+            "tasks": [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": true
+              }
+            ],
+            "filter": "all"
+          }
+        },
+        {
+          "label": "筛选时保留完整数组",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "all",
+            {
+              "type": "filter",
+              "value": "done"
+            }
+          ],
+          "expected": {
+            "tasks": [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "filter": "done"
+          }
+        },
+        {
+          "label": "忽略空标题",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "done",
+            {
+              "type": "add",
+              "text": "   ",
+              "id": 9
+            }
+          ],
+          "expected": {
+            "tasks": [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "filter": "done"
+          }
+        },
+        {
+          "label": "切回全部",
+          "args": [
+            [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "open",
+            {
+              "type": "filter",
+              "value": "all"
+            }
+          ],
+          "expected": {
+            "tasks": [
+              {
+                "id": 1,
+                "title": "核对片名",
+                "done": true
+              },
+              {
+                "id": 2,
+                "title": "复核章节跳转",
+                "done": false
+              }
+            ],
+            "filter": "all"
+          }
+        }
+      ]
+    }
+  ]
+}

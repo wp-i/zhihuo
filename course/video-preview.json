@@ -1,0 +1,9 @@
+{
+  "title": "function readTitle(item) { return item.title; }",
+  "duration": "function forwardSpan(start,end) { return end > start ? end - start : 0; }",
+  "pad": "function twoDigits(value) { return String(value).padStart(2,\"0\"); }",
+  "line": "function formatLine(label,item) { return label + \" \" + readTitle(item); }",
+  "starts": "function rangeOffsets(ranges) {\n  let cursor = 0;\n  return ranges.map(pair => {\n    const position = cursor;\n    cursor += forwardSpan(pair[0], pair[1]);\n    return position;\n  });\n}",
+  "stamp": "function formatStamp(n) {\n  const h = Math.floor(n/3600);\n  return (h ? h + \":\" : \"\") + twoDigits(Math.floor(n/60)%60) + \":\" + twoDigits(n%60);\n}",
+  "chapters": "function buildChapters(clips) {\n  const valid = clips.filter(c => forwardSpan(c.inSec, c.outSec)>0);\n  const starts = rangeOffsets(valid.map(c => [c.inSec, c.outSec]));\n  return valid.map((c, i) => formatLine(formatStamp(starts[i]), c)).join(\"\\n\");\n}"
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="JavaScript" extensions=".js" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#91A28F"/>
+  <Color name="String" foreground="#ABD2A9"/>
+  <Color name="Keyword" foreground="#CFACD8"/>
+  <Color name="Number" foreground="#91C3D2"/>
+  <Color name="Call" foreground="#EAB67E"/>
+  <RuleSet>
+    <Span color="Comment" begin="//" />
+    <Span color="Comment" begin="/\*" end="\*/" multiline="true" />
+    <Span color="String" begin="&quot;" end="&quot;"><RuleSet><Rule>\\.</Rule></RuleSet></Span>
+    <Span color="String" begin="'" end="'"><RuleSet><Rule>\\.</Rule></RuleSet></Span>
+    <Span color="String" begin="&#96;" end="&#96;" multiline="true"><RuleSet><Rule>\\.</Rule></RuleSet></Span>
+    <Keywords color="Keyword"><Word>function</Word><Word>return</Word><Word>const</Word><Word>let</Word><Word>var</Word><Word>if</Word><Word>else</Word><Word>for</Word><Word>of</Word><Word>while</Word><Word>break</Word><Word>continue</Word><Word>true</Word><Word>false</Word><Word>null</Word><Word>undefined</Word><Word>new</Word></Keywords>
+    <Rule color="Number">\b\d+(?:\.\d+)?\b</Rule>
+    <Rule color="Call">\b[A-Za-z_$][\w$]*(?=\s*\()</Rule>
+  </RuleSet>
+</SyntaxDefinition>

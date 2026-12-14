@@ -1,0 +1,762 @@
+{
+  "textRevision": 4,
+  "lessons": [
+    {
+      "id": "title",
+      "name": "读取标题",
+      "branch": "对象与文本",
+      "symbol": "object",
+      "lane": 0,
+      "tier": 0,
+      "minutes": "1–2",
+      "fn": "readTitle",
+      "fields": [
+        {
+          "name": "item",
+          "kind": "object",
+          "key": "item"
+        }
+      ],
+      "deps": [],
+      "brief": "同一段画面可能有编号和标题。简介里只用标题。读取素材对象 item 的 title，原样返回，包括空标题和两侧的空格。",
+      "idea": "点号左边是对象，右边是属性名。把读到的值写在 return 后面，调用函数的地方就能拿到它。",
+      "hints": [
+        "你的函数已经拿到了对象 item。参照 film.name，想想该把点号两侧分别换成什么。",
+        "把读到的值写在 return 后面。这里要交回标题本身，保留标题原有的空格。"
+      ],
+      "starter": "function readTitle(item) {\n  \n}",
+      "examples": [
+        0,
+        1,
+        3
+      ],
+      "cases": [
+        {
+          "label": "一个标题",
+          "args": [
+            {
+              "title": "开场"
+            }
+          ],
+          "expected": "开场"
+        },
+        {
+          "label": "有其他属性",
+          "args": [
+            {
+              "id": 3,
+              "title": "夜市"
+            }
+          ],
+          "expected": "夜市",
+          "explain": "id 和 title 是两个独立的属性。"
+        },
+        {
+          "label": "空字符串",
+          "args": [
+            {
+              "title": ""
+            }
+          ],
+          "expected": ""
+        },
+        {
+          "label": "保留空格",
+          "args": [
+            {
+              "title": " A "
+            }
+          ],
+          "expected": " A ",
+          "explain": "这一步只读取属性，标题两侧的空格也属于原值。"
+        }
+      ],
+      "signature": "readTitle(item)",
+      "syntax": "读取对象属性",
+      "snippet": "const film = { name: \"夜游\" };\nfilm.name  // \"夜游\"",
+      "role": "章节名来自每段素材的 title。把「街头漫步」改成「夜市」，简介里的第二行也会跟着变。",
+      "question": {
+        "prompt": "film.name 读到的是什么？",
+        "answers": [
+          "\"name\"",
+          "\"夜游\""
+        ],
+        "correct": 1,
+        "why": "name 是属性名，\"夜游\" 才是这个属性存的值。"
+      }
+    },
+    {
+      "id": "duration",
+      "name": "判断有效时长",
+      "branch": "条件与遍历",
+      "symbol": "trim",
+      "lane": 1,
+      "tier": 0,
+      "minutes": "2–3",
+      "fn": "forwardSpan",
+      "legacyName": "clipDuration",
+      "fields": [
+        {
+          "name": "start",
+          "kind": "number",
+          "key": "inSec"
+        },
+        {
+          "name": "end",
+          "kind": "number",
+          "key": "outSec"
+        }
+      ],
+      "deps": [],
+      "brief": "start 和 end 是一段素材的起止秒数，都是非负整数。只有结束点晚于开始点，才返回这段的秒数。其余情况返回数字 0。",
+      "idea": "剪辑单只接受正放的片段。出点在前时，播放器会跳过这一段。看下面的三元表达式，试着把两个文字结果换成应该保留的秒数。",
+      "hints": [
+        "先判断 end 是否大于 start。用 if 或三元表达式都可以。",
+        "只在条件成立时用结束秒数减去开始秒数。条件不成立时，直接返回 0。"
+      ],
+      "starter": "function forwardSpan(start, end) {\n  \n}",
+      "examples": [
+        0,
+        1,
+        2
+      ],
+      "cases": [
+        {
+          "label": "正常截取",
+          "args": [
+            12,
+            35
+          ],
+          "expected": 23
+        },
+        {
+          "label": "起止颠倒",
+          "args": [
+            35,
+            12
+          ],
+          "expected": 0,
+          "explain": "35 秒开始、12 秒结束，无法截取正向片段。交换起止点会把无效输入误算成 23 秒。"
+        },
+        {
+          "label": "起止相同",
+          "args": [
+            9,
+            9
+          ],
+          "expected": 0,
+          "explain": "开始点和结束点重合，没有保留画面，时长应为 0。"
+        },
+        {
+          "label": "从零开始",
+          "args": [
+            0,
+            17
+          ],
+          "expected": 17
+        },
+        {
+          "label": "只留一秒",
+          "args": [
+            34,
+            35
+          ],
+          "expected": 1
+        }
+      ],
+      "signature": "forwardSpan(start, end)",
+      "syntax": "条件决定返回值",
+      "snippet": "const valid = end > start;\nreturn valid ? \"保留\" : \"跳过\";",
+      "role": "开场截取第 12 到 35 秒，共保留 23 秒。第二章因此从成片的 00:23 开始。",
+      "question": {
+        "prompt": "start 和 end 都是 9，会返回什么？",
+        "answers": [
+          "\"保留\"",
+          "\"跳过\""
+        ],
+        "correct": 1,
+        "why": "9 > 9 为假，所以选冒号右边的值。换成时长时，这一支要返回数字 0。"
+      }
+    },
+    {
+      "id": "pad",
+      "name": "数字补零",
+      "branch": "数字与格式",
+      "symbol": "digits",
+      "lane": 2,
+      "tier": 0,
+      "minutes": "2–4",
+      "fn": "twoDigits",
+      "fields": [
+        {
+          "name": "value",
+          "kind": "number",
+          "key": "value"
+        }
+      ],
+      "deps": [],
+      "brief": "把 0 到 99 的整数 value 写成两位文本。一位数左边补一个 0，两位数直接转成文本。",
+      "idea": "数字 7 和文本 \"07\" 的显示效果不同。时间中的分和秒都占两位，返回值需要是字符串。",
+      "hints": [
+        "先想 9 和 10 的分界。哪个要补零，哪个只要转成文本？",
+        "可以先用 String(value) 取得文本，再根据文本长度决定是否在左边拼接 \"0\"。"
+      ],
+      "starter": "function twoDigits(value) {\n  \n}",
+      "examples": [
+        0,
+        1,
+        2
+      ],
+      "cases": [
+        {
+          "label": "一位数",
+          "args": [
+            7
+          ],
+          "expected": "07",
+          "explain": "这里需要两个字符组成的字符串。"
+        },
+        {
+          "label": "两位数",
+          "args": [
+            12
+          ],
+          "expected": "12",
+          "explain": "两位数也应返回字符串。"
+        },
+        {
+          "label": "零",
+          "args": [
+            0
+          ],
+          "expected": "00"
+        },
+        {
+          "label": "刚好十",
+          "args": [
+            10
+          ],
+          "expected": "10"
+        },
+        {
+          "label": "上界",
+          "args": [
+            99
+          ],
+          "expected": "99"
+        }
+      ],
+      "signature": "twoDigits(value)",
+      "syntax": "把数字转成文本",
+      "snippet": "const text = String(5);\n\"0\" + text  // \"05\"",
+      "role": "成片刚开始时，分钟和秒都为 0。各自补成两位后，第一章就能显示为 00:00。",
+      "question": {
+        "prompt": "把示例里的 5 改成 0，结果是什么？",
+        "answers": [
+          "\"00\"",
+          "0"
+        ],
+        "correct": 0,
+        "why": "两边都是文本，+ 会把它们接起来。换成数字相加才会得到 0。"
+      }
+    },
+    {
+      "id": "line",
+      "name": "拼出一行章节",
+      "branch": "对象与文本",
+      "symbol": "line",
+      "lane": 0,
+      "tier": 1,
+      "minutes": "2–4",
+      "fn": "formatLine",
+      "fields": [
+        {
+          "name": "label",
+          "kind": "text",
+          "key": "label"
+        },
+        {
+          "name": "item",
+          "kind": "object",
+          "key": "item"
+        }
+      ],
+      "deps": [
+        "title"
+      ],
+      "brief": "把前缀 label 和素材标题拼成一行，中间加一个半角空格。label 可以是一段文字，也可以是时间。你可以直接调用 readTitle(item)。",
+      "idea": "函数调用也能放在表达式中。先拿到标题，再把它与前缀拼起来。不要额外加冒号或换行。",
+      "hints": [
+        "只在前缀和标题之间加一个空格。标题自己的空格和符号要保留。",
+        "把 readTitle(item) 的返回值存到局部变量里，再把示例中的固定文字换成参数 label。"
+      ],
+      "starter": "function formatLine(label, item) {\n  \n}",
+      "examples": [
+        1,
+        0,
+        3
+      ],
+      "cases": [
+        {
+          "label": "文字作前缀",
+          "args": [
+            "收藏",
+            {
+              "title": "夜市"
+            }
+          ],
+          "expected": "收藏 夜市"
+        },
+        {
+          "label": "时间作前缀",
+          "args": [
+            "01:05",
+            {
+              "title": "第 2 站"
+            }
+          ],
+          "expected": "01:05 第 2 站"
+        },
+        {
+          "label": "跨小时",
+          "args": [
+            "1:00:00",
+            {
+              "title": "尾声"
+            }
+          ],
+          "expected": "1:00:00 尾声"
+        },
+        {
+          "label": "保留符号",
+          "args": [
+            "00:00",
+            {
+              "title": "A / B"
+            }
+          ],
+          "expected": "00:00 A / B"
+        }
+      ],
+      "signature": "formatLine(label, item)",
+      "syntax": "复用函数的返回值",
+      "snippet": "const name = readTitle(item);\nreturn \"片名\" + \" \" + name;",
+      "role": "给「街头漫步」加上时间前缀，得到完整的一行「00:23 街头漫步」。",
+      "question": {
+        "prompt": "如果标题是「夜市」，这段代码会得到什么？",
+        "answers": [
+          "\"片名夜市\"",
+          "\"片名 夜市\""
+        ],
+        "correct": 1,
+        "why": "中间的 \" \" 也是字符串，拼接后恰好占一个空格。"
+      }
+    },
+    {
+      "id": "starts",
+      "name": "累计章节起点",
+      "branch": "条件与遍历",
+      "symbol": "layers",
+      "lane": 1,
+      "tier": 1,
+      "minutes": "4–8",
+      "fn": "rangeOffsets",
+      "fields": [
+        {
+          "name": "ranges",
+          "kind": "ranges",
+          "key": "ranges"
+        }
+      ],
+      "deps": [
+        "duration"
+      ],
+      "brief": "ranges 里的每一项都是 [开始秒数, 结束秒数]。按播放顺序返回每段在成片中的开始秒数。无效片段保留一个位置，时长记为 0。",
+      "idea": "填一行章节时，前面的片段已经播完，当前这段还没开始。比如前两段各长 5 秒和 3 秒，第三段的起点就是 8。",
+      "hints": [
+        "用 for…of 按顺序读取每个区间。把区间的两个值传给你写过的 forwardSpan。",
+        "在循环中先把累计值放进结果数组，再加上这一段的长度。循环结束后返回数组，空输入自然得到 []。"
+      ],
+      "starter": "function rangeOffsets(ranges) {\n  \n}",
+      "examples": [
+        0,
+        3,
+        2
+      ],
+      "cases": [
+        {
+          "label": "连续累加",
+          "args": [
+            [
+              [
+                2,
+                7
+              ],
+              [
+                9,
+                12
+              ],
+              [
+                4,
+                6
+              ]
+            ]
+          ],
+          "expected": [
+            0,
+            5,
+            8
+          ]
+        },
+        {
+          "label": "单个区间",
+          "args": [
+            [
+              [
+                10,
+                15
+              ]
+            ]
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "label": "空数组",
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "label": "中间一段无效",
+          "args": [
+            [
+              [
+                3,
+                8
+              ],
+              [
+                10,
+                2
+              ],
+              [
+                30,
+                42
+              ]
+            ]
+          ],
+          "expected": [
+            0,
+            5,
+            5
+          ],
+          "explain": "反向区间长度为 0，它和下一项的起点相同。"
+        },
+        {
+          "label": "各段起始数值不影响排列",
+          "args": [
+            [
+              [
+                150,
+                220
+              ],
+              [
+                20,
+                26
+              ]
+            ]
+          ],
+          "expected": [
+            0,
+            70
+          ]
+        }
+      ],
+      "signature": "rangeOffsets(ranges)",
+      "legacyName": "getStarts",
+      "syntax": "先记录，再累加",
+      "snippet": "const starts = [];\nlet total = 0;\nstarts.push(total);\ntotal += 5;",
+      "role": "开场长 23 秒，街头漫步长 65 秒。两段播完是第 88 秒，片尾从这里开始。",
+      "question": {
+        "prompt": "示例跑完，starts 里存了什么？",
+        "answers": [
+          "[0]",
+          "[5]"
+        ],
+        "correct": 0,
+        "why": "push 记录的是当时的数值。下一行改变 total，已经放进数组的 0 仍然是 0。"
+      }
+    },
+    {
+      "id": "stamp",
+      "name": "秒数转时间",
+      "branch": "数字与格式",
+      "symbol": "clock",
+      "lane": 2,
+      "tier": 1,
+      "minutes": "4–8",
+      "fn": "formatStamp",
+      "fields": [
+        {
+          "name": "seconds",
+          "kind": "number",
+          "key": "seconds"
+        }
+      ],
+      "deps": [
+        "pad"
+      ],
+      "brief": "把非负整数 seconds 变成时间文本。一小时以内用 MM:SS，满一小时后用 H:MM:SS。分钟和秒固定两位，小时按实际位数显示。",
+      "idea": "65 秒是 1 分 5 秒。用整除取完整的分钟，用余数取剩下的秒，再把两部分交给 twoDigits。",
+      "hints": [
+        "先处理不足一小时的输入。分别格式化分和秒，两个字段之间放一个冒号。",
+        "满一小时后，分钟字段只算不足一小时的部分。试试先对 3600 取余，再求完整的分钟数。"
+      ],
+      "starter": "function formatStamp(seconds) {\n  \n}",
+      "examples": [
+        0,
+        5,
+        1
+      ],
+      "cases": [
+        {
+          "label": "一分钟多五秒",
+          "args": [
+            65
+          ],
+          "expected": "01:05"
+        },
+        {
+          "label": "刚好一小时",
+          "args": [
+            3600
+          ],
+          "expected": "1:00:00"
+        },
+        {
+          "label": "零秒",
+          "args": [
+            0
+          ],
+          "expected": "00:00"
+        },
+        {
+          "label": "不足一分钟",
+          "args": [
+            59
+          ],
+          "expected": "00:59"
+        },
+        {
+          "label": "整分钟",
+          "args": [
+            60
+          ],
+          "expected": "01:00"
+        },
+        {
+          "label": "小时之前",
+          "args": [
+            3599
+          ],
+          "expected": "59:59"
+        },
+        {
+          "label": "跨小时",
+          "args": [
+            3665
+          ],
+          "expected": "1:01:05"
+        },
+        {
+          "label": "两位小时",
+          "args": [
+            36007
+          ],
+          "expected": "10:00:07"
+        }
+      ],
+      "signature": "formatStamp(seconds)",
+      "syntax": "取整和取余",
+      "snippet": "Math.floor(125 / 60)  // 2\n125 % 60              // 5",
+      "role": "片尾从第 88 秒开始。换成读得懂的时间，就是 01:28。",
+      "question": {
+        "prompt": "把 125 换成 180，剩下多少秒？",
+        "answers": [
+          "3 秒",
+          "0 秒"
+        ],
+        "correct": 1,
+        "why": "180 秒正好是 3 分钟，180 % 60 等于 0，所以显示为 03:00。"
+      }
+    },
+    {
+      "id": "chapters",
+      "name": "视频章节生成器",
+      "branch": "综合作品",
+      "symbol": "film",
+      "lane": 1,
+      "tier": 2,
+      "minutes": "8–15",
+      "fn": "buildChapters",
+      "fields": [
+        {
+          "name": "clips",
+          "kind": "clips",
+          "key": "clips"
+        }
+      ],
+      "deps": [
+        "line",
+        "starts",
+        "stamp"
+      ],
+      "brief": "给夜游短片生成可粘贴到视频简介的章节清单。clips 按播放顺序排列，每段有 title、inSec 和 outSec。返回多行文本，每行是成片起点、一个空格和标题。",
+      "idea": "用原素材的起止秒数算时长，用前面各段的总时长算章节起点。结束点早于或等于开始点的片段直接跳过。没有可用片段时返回空字符串。",
+      "hints": [
+        "先用 filter 保留 outSec > inSec 的片段。把每段的两个秒数组成区间，再交给 rangeOffsets。",
+        "遍历留下的片段，用相同下标取得成片起点。调用 formatStamp，再用 formatLine 拼成一行。",
+        "把各行存进数组，用 join(\"\\n\") 拼成一个字符串。空数组会得到空字符串。"
+      ],
+      "starter": "function buildChapters(clips) {\n  \n}",
+      "examples": [
+        0,
+        3,
+        2
+      ],
+      "cases": [
+        {
+          "label": "三段成片",
+          "args": [
+            [
+              {
+                "title": "开场",
+                "inSec": 12,
+                "outSec": 35
+              },
+              {
+                "title": "街头漫步",
+                "inSec": 4,
+                "outSec": 69
+              },
+              {
+                "title": "片尾",
+                "inSec": 7,
+                "outSec": 19
+              }
+            ]
+          ],
+          "expected": "00:00 开场\n00:23 街头漫步\n01:28 片尾"
+        },
+        {
+          "label": "只有开场",
+          "args": [
+            [
+              {
+                "title": "开场",
+                "inSec": 12,
+                "outSec": 35
+              }
+            ]
+          ],
+          "expected": "00:00 开场"
+        },
+        {
+          "label": "空清单",
+          "args": [
+            []
+          ],
+          "expected": ""
+        },
+        {
+          "label": "跳过没有保留画面的段",
+          "args": [
+            [
+              {
+                "title": "删去",
+                "inSec": 8,
+                "outSec": 4
+              },
+              {
+                "title": "正片",
+                "inSec": 2,
+                "outSec": 67
+              },
+              {
+                "title": "空镜",
+                "inSec": 7,
+                "outSec": 7
+              },
+              {
+                "title": "尾声",
+                "inSec": 1,
+                "outSec": 4
+              }
+            ]
+          ],
+          "expected": "00:00 正片\n01:05 尾声",
+          "explain": "零长度的段不产生章节，也不推进下一章的起点。"
+        },
+        {
+          "label": "跨小时",
+          "args": [
+            [
+              {
+                "title": "第一幕 · 城市",
+                "inSec": 5,
+                "outSec": 3610
+              },
+              {
+                "title": "夜色 2",
+                "inSec": 4,
+                "outSec": 12
+              }
+            ]
+          ],
+          "expected": "00:00 第一幕 · 城市\n1:00:05 夜色 2"
+        },
+        {
+          "label": "全部为零时长",
+          "args": [
+            [
+              {
+                "title": "甲",
+                "inSec": 3,
+                "outSec": 1
+              },
+              {
+                "title": "乙",
+                "inSec": 9,
+                "outSec": 9
+              }
+            ]
+          ],
+          "expected": ""
+        }
+      ],
+      "signature": "buildChapters(clips)",
+      "syntax": "把函数串起来",
+      "snippet": "const label = formatStamp(88);\nformatLine(label, { title: \"片尾\" });\n// \"01:28 片尾\"",
+      "role": "编辑每删掉一段画面，旧目录就可能把观众送到错误的位置。把三个分支的函数接起来，生成能随剪辑单更新的目录。"
+    }
+  ],
+  "sampleClips": [
+    {
+      "title": "开场",
+      "inSec": 12,
+      "outSec": 35
+    },
+    {
+      "title": "街头漫步",
+      "inSec": 4,
+      "outSec": 69
+    },
+    {
+      "title": "片尾",
+      "inSec": 7,
+      "outSec": 19
+    }
+  ]
+}

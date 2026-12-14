@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.dll binary
+*.ico binary
+*.publisher binary
+*.png binary
+vendor/NOTICES.txt -text
