@@ -1,25 +1,46 @@
 # 枝火 · 前端工坊
 
-枝火是一款离线 Windows 编程练习工具。它用一支夜游短片串起两棵 JavaScript 技能树。可以先走完一次交付，看看要做的东西有什么用，也可以直接续写草稿。
+用 JavaScript 给一支夜游短片编排章节，再做一张发布检查单。枝火把这两个作品拆成 12 个练习。你写的函数通过验收后，就能用来生成时间目录、添加任务、切换勾选和筛选待办。
+
+**Windows x64 · 源码版 0.6.5 · [MIT](LICENSE)**
+
+[快速开始](#快速开始) · [体验一次改稿](#用一次改稿体验作品) · [两棵技能树](#两棵技能树) · [编写与调试](#编写与调试) · [开发与验证](#开发与验证)
+
+| 改剪辑单，查看章节时间 | 用剪辑单的数据测试函数 |
+| --- | --- |
+| [![剪短开场 5 秒，第二章从 00:23 移到 00:18](docs/workshop.png)](docs/workshop.png) | [![试运行时，素材从第 12 秒到第 30 秒，函数返回 18 秒](docs/lesson.png)](docs/lesson.png) |
 
 ## 快速开始
 
-在 Windows x64 上安装 Python 3.10 或更高版本、.NET Framework 4.8 和 Git。首次从仓库根目录构建时运行以下命令。安装会启动本地界面测试，需在有桌面会话的 Windows 中进行。
+当前没有可下载的 Release 或独立安装包。首次构建需要 Windows x64、.NET Framework 4.8、Python 3.10 或更高版本以及 Git。安装脚本会编译程序、运行界面测试并创建桌面快捷方式，请在已登录的 Windows 桌面中打开 PowerShell，选择一个可写的本地目录。
 
 ```powershell
+git clone https://github.com/wp-i/zhihuo.git
+Set-Location zhihuo
 py -3 -m pip install -r requirements.txt
 py -3 scripts/sync_local.py --install
 py -3 scripts/sync_local.py --status
 ```
 
-默认把程序放在仓库的 `枝火` 子目录，编译和验收数据写入 `work` 与 `outputs`。这些文件不进入版本控制。桌面快捷方式会指向 `枝火\枝火.exe`。打开即可开始练习。
+已有源码可以直接从仓库根目录执行最后三行。首次获取源码和安装依赖需要联网，之后可离线练习。
 
-已有本机版本时，在新检出的仓库根目录保留一份不提交的 `local-workspace.txt`，以 UTF-8 写入原工作区的绝对路径。它指向包含 `枝火` 和 `work` 的目录。先用 `--status` 核对原入口、版本和进度。移动源码不需要移动桌面程序或用户存档。
+双击桌面的「枝火」或打开仓库里的 `枝火\枝火.exe`，在「我的项目」点 **体验完整交付**。先试着把开场剪短 5 秒，看看第二章怎样从 `00:23` 提前到 `00:18`。画面由程序在本地绘制，当前不支持导入或导出视频文件。
+
+<details>
+<summary>已有安装、快捷方式或存档如何处理</summary>
+
+程序默认位于仓库的 `枝火` 子目录，编译和验收数据写入 `work` 与 `outputs`。快捷方式指向该目录中的程序，请保留这个安装位置。学习记录单独保存在 `%LOCALAPPDATA%\Zhihuo\Workshop`。
+
+已有本机版本时，在新检出的仓库根目录保留一份不提交的 `local-workspace.txt`，以 UTF-8 写入原工作区的绝对路径。它指向包含 `枝火` 和 `work` 的目录。先用 `py -3 scripts/sync_local.py --status` 核对原入口、版本和进度。
+
+如果安装返回退出码 3，先用 `--status` 查看桌面图标状态。若 `desktopSetup` 为 `needs-write-access`，检查桌面目录写入权限后，再运行 `py -3 scripts/sync_local.py --sync`。
+
+</details>
 
 ## 用一次改稿体验作品
 
 1. 在「我的项目」点「体验完整交付」。编辑要求把开场剪短 5 秒。点剪辑单上的「剪短开场 5 秒」，成片由 1 分 40 秒变为 1 分 35 秒。
-2. 交替点「原链接 00:23」和「新链接 00:18」。旧链接会跳过电车镜头的前 5 秒，片尾也从 01:28 提前到 01:23。播放和拖动进度条可以检查切换点。画面是三段本地绘制的示意动画，当前不导入或输出视频。
+2. 交替点「原链接 00:23」和「新链接 00:18」。旧链接会跳过电车镜头的前 5 秒，片尾也从 01:28 提前到 01:23。播放和拖动进度条可以检查切换点。
 3. 在「用这版素材写代码」选「判断有效时长」。试运行读入本次修改的第 12 至 30 秒，验收会额外检查这组数据。点「用草稿生成章节」能查看实际调用和输出，写错跳转时间时可以对照画面。
 4. 点「去发布检查」。每个章节都会生成一项检查任务。可以逐项看画面、勾选、筛出待办，也可以临时追加「补上封面署名」。从此处进入编程练习会使用检查单的副本，验收通过的函数会用于正式检查。
 5. 填写片名和可选的封面署名。全部勾选后「复制发布稿」会把片名、章节和署名写入剪贴板。只需要时间目录时，剪辑单页可以直接「复制章节」。
@@ -65,12 +86,11 @@ Windows 版使用固定入口 `枝火\枝火.exe`。首次安装自动创建桌�
 
 点窗口左上角的「前端工坊」可查看当前版本、下次启动的版本、程序位置和桌面图标状态，也可以暂停后续同步。主动删除图标后，它不会在每次启动时重建。在「版本与更新」点「创建桌面快捷方式」即可恢复。遇到同名文件或其他程序的快捷方式时，枝火会保留原文件。
 
-
 编译和测试通过后，发布流程更新应用内部组件。启动文件名、所在位置、用户数据目录都保持不变。打开中的练习不受打断，重新启动后使用新组件。旧版组件只用于故障恢复，没有单独的启动图标。
 
 学习记录保存在当前 Windows 账户的 `%LOCALAPPDATA%\Zhihuo\Workshop`，包含草稿、已验收函数、个人清单和发布检查单。日常发布不会改写这些文件。
 
-### 编写与调试
+## 编写与调试
 
 两套练习共用同一个编辑器。编辑草稿不影响已通过的作品。可以恢复起始代码或上一次通过的版本，误操作可按 Ctrl + Z 撤销。视频章节项目的小节点还提供可选的读代码题。
 
@@ -91,22 +111,37 @@ Windows 版使用固定入口 `枝火\枝火.exe`。首次安装自动创建桌�
 
 ## 开发与验证
 
-`desktop` 是原生 WPF 应用。编程练习由 AvalonEdit 提供编辑支持，JavaScript 在单独的 Jint 进程中运行。两棵技能树的定义在 `course/course.json` 和 `course/board.json`。第三方组件说明见 `vendor/NOTICES.txt`。
+只想验证源码能否编译时，先安装上面的 Python 依赖，再运行下面的命令。它只构建桌面组件，不安装应用或创建快捷方式。
+
+```powershell
+py -3 -X utf8 scripts/build.py --library --publisher installer/ZhiHuo.publisher --out work/build/ZhiHuo.Workshop.dll
+```
+
+[desktop](desktop) 是原生 WPF 应用。编程练习由 AvalonEdit 提供编辑支持，JavaScript 在单独的 Jint 进程中运行。两棵技能树的定义在 [course/course.json](course/course.json) 和 [course/board.json](course/board.json)。第三方组件说明见 [vendor/NOTICES.txt](vendor/NOTICES.txt)。
 
 维护者更新 `desktop/Program.cs` 和 `desktop/app.manifest` 中的版本号后，从源码目录运行以下命令。程序使用者无需执行命令。
 
 ```powershell
-py scripts/sync_local.py --sync
-py scripts/sync_local.py --status
+py -3 scripts/sync_local.py --sync
+py -3 scripts/sync_local.py --status
 ```
 
-- 需要从零验证时，可用 `py scripts/sync_local.py --clean-build`。维护者需要本机 .NET Framework 4.x 的 64 位编译器、随项目提供的依赖、带 `cryptography` 的 Python 以及随仓库提供的 `installer/ZhiHuo.publisher` 验证公钥。整个过程在本机完成。
+<details>
+<summary>完整构建、安装与更新测试说明</summary>
+
+- 用 `py -3 scripts/sync_local.py --clean-build` 从零构建并验证。**验证通过后，此命令可能创建本地应用或更新已安装的组件。** 仅查看现有安装请用 `--status`。维护者需要本机 .NET Framework 4.x 的 64 位编译器、随项目提供的依赖、带 `cryptography` 的 Python 以及随仓库提供的 `installer/ZhiHuo.publisher` 验证公钥。整个过程在本机完成。
 - 全量构建会在空的临时目录编译启动程序和应用组件，试运行后再验证已有入口。已安装时保留原有启动文件，只切换通过测试的较新组件。同版本只做验证。仅当项目尚无应用、原安装目录没有旧程序且未发现其他入口时，全量构建才会在固定位置创建应用。常规同步不会重新安装。
-- 首次安装使用 `py scripts/sync_local.py --install`。安装检查当前 Windows 用户的真实桌面，用系统快捷方式接口创建指向固定程序的 `枝火.lnk`。仅当程序和独立校验都读回正确的目标，且快捷方式不带参数时，`desktopVerified` 才为真。受限账户无法写入时会报告未完成，已构建的应用可以保留。
+- 首次安装使用 `py -3 scripts/sync_local.py --install`。安装检查当前 Windows 用户的真实桌面，用系统快捷方式接口创建指向固定程序的 `枝火.lnk`。仅当程序和独立校验都读回正确的目标，且快捷方式不带参数时，`desktopVerified` 才为真。受限账户无法写入时会报告未完成，已构建的应用可以保留。
 - 如果首次安装还缺少图标，`--sync` 会在核对程序版本后继续桌面设置。程序已是当前版本时同样会检查。权限允许后，下一次同步自动创建并核对快捷方式，已验证的图标保持原样。不会在后台轮询，也不会替换同名文件。
 - `--status` 不创建文件。`desktopSetup` 为 `needs-write-access` 且 `desktopWriteError` 为 5 时，表示执行安装的进程不能在目标目录添加文件。同步仍会保留已通过验证的程序和存档，并返回退出码 3，表示首次桌面设置未完成。此时应检查当前本地项目的可写范围。同步成功时为 `verified`。首次安装完成后主动移除的图标标为 `removed-after-install`，只有明确修复安装才会重建。
-- `--clean-build` 只负责构建和验证。`--status`、自动化测试及 JavaScript 子进程不会写入真实桌面。`check_desktop.py` 在临时目录中验证创建、回读、重复安装、删除后修复以及同名文件保护。
+- `--clean-build` 不负责创建真实桌面快捷方式。`--status`、自动化测试及 JavaScript 子进程不会写入真实桌面。`check_desktop.py` 在临时目录中验证创建、回读、重复安装、删除后修复以及同名文件保护。
 - 发布只使用现有应用入口和本机学习记录。`live_release.py` 和 `preview_release.py` 兼容旧命令，统一转入相同流程。旧安装包输出已停用。
 - 发布流程在临时目录编译 `ZhiHuo.Workshop.dll`，使用固定启动程序完成原生界面测试和更新测试。通过后以原子替换的方式写入 `current.sha256`，核对入口、组件、版本及存档位置。校验失败会恢复此前的指向。SHA-256 用于检测本地文件是否改变，不代表 Windows 发布者签名。
 - `check_one_app.py` 在隔离目录中测试应用运行时升级、下次启动、暂停、拒绝降级、拒绝已修改的文件和启动核验失败后的回退。`smoke.py` 覆盖作品交付、编辑器、两种技能解锁顺序、草稿恢复、旧版迁移和课程文字刷新。
 - `--status` 会分别列出真实桌面、开始菜单和工作区备用快捷方式。`shortcutsOnThisApp` 为 false 时，对应图标仍未切换。本机发布记录放在工作区的 `work/zhihuo-release`，不随源码上传。
+
+</details>
+
+## 许可证
+
+枝火的项目代码采用 [MIT 许可证](LICENSE)。随仓库提供的 Jint、Esprima、AvalonEdit 和 .NET 组件遵循各自的许可证，版本、来源、版权声明及许可正文见 [第三方组件声明](vendor/NOTICES.txt)。
