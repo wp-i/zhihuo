@@ -19,6 +19,55 @@ partial class VerifyNative {
     }
     static async Task FirstRun(){
         stage=mode;
+        if(mode=="first-compare"){
+            await TryCut("23 - 5");
+            Check(TextOf("first-why").Contains("原片"),"compare after first success");
+            Click("first-original");
+            Check(TextOf("first-feedback").Contains("原片")&&TextOf("first-why").Contains("我的版本")
+                &&!TextOf("first-why").Contains("点「原片」"),"offer the other version after switching");
+            Check(((Button)Element("first-open")).Content.ToString().Contains("18"),"identify which edit is carried");
+            Snap("first-compare");
+            Click("first-edited");
+            Check(TextOf("first-feedback").Contains("提前了 5 秒"),"edited feedback restored");
+            await TryCut("２３－８＝１５");
+            var box=(TextBox)Element("first-code");
+            Check(box.SelectedText=="＝１５"&&TextOf("first-why").Contains("退格")&&
+                TextOf("first-example").Contains("23-8"),"only select the answer, preserve the learner's expression");
+            Snap("first-retry");
+            Click("first-original");Click("first-edited");
+            Check(TextOf("first-feedback").Contains("再试")&&Element("first-open")==null,"comparison preserves error");
+            box.SelectedText="";
+            Check(box.Text=="２３－８","one backspace keeps the learner's own expression");
+            await TryCut(box.Text);
+            Check(TextOf("first-why").Contains("剪辑单")&&TextOf("first-why").Contains("00:15")&&
+                TextOf("first-feedback").Contains("提前了 8 秒"),"advance after second edit");
+            Snap("first-alternate");
+            Click("first-original");
+            Check(TextOf("first-clock")=="00:15"&&TextOf("first-scene").Contains("江面"),"original at the second comparison");
+            Click("first-open");
+            Check(TextOf("playing-clock")=="00:15 / 01:32"&&TextOf("result-value").Contains("00:15 街头漫步"),"send own edit from original comparison");
+            Snap("first-alternate-studio");
+            Click("first-back");Set("first-code","23 -");
+            Check(Element("first-open")==null,"unfinished draft can't be handed off");
+            return;
+        }
+        if(mode=="first-continue"){
+            var box=Element("first-code") as TextBox;
+            Check(box!=null&&box.Text=="23 -"&&box.SelectionLength==0&&box.CaretIndex==box.Text.Length,
+                "resume editing at the end of the unfinished line");
+            Check(TextOf("first-why").Contains("数字")&&TextOf("first-arrival").Contains("00:15"),"explain how to finish, keep previous result");
+            Snap("first-continue");
+            box.SelectedText="6";
+            Check(box.Text=="23 -6","new digit appends to the restored draft");
+            await TryCut(box.Text);
+            Check(TextOf("first-arrival").Contains("00:17"),"continued draft affects the film");
+            Click("nav-home");return;
+        }
+        if(mode=="first-home-again"){
+            Check(Element("home-first-cut")!=null&&Element("first-code")==null,"explicitly leaving stays on home");
+            Click("home-first-cut");Check(TextOf("first-code")=="23 -6","reopen last applied line");
+            return;
+        }
         if(mode=="first-home"||mode=="first-skipped"){
             Check(Element("first-code")==null&&Element("home-first-cut")!=null,"choice to leave persists");
             Check(TextOf("home-progress-chapters").StartsWith("0 / 7")&&TextOf("home-progress-board").StartsWith("0 / 5"),"no free course credits");
@@ -56,11 +105,11 @@ partial class VerifyNative {
         OnScreen("first-code","first-run","first-frame","first-feedback","first-why");
         Snap("first-before");
         var watch=Stopwatch.StartNew();
-        var box=(TextBox)Element("first-code");
-        foreach(char key in "23 - 5"){box.SelectedText=key.ToString();box.Select(box.Text.Length,0);}
+        var blank=(TextBox)Element("first-code");
+        foreach(char key in "23 - 5"){blank.SelectedText=key.ToString();blank.Select(blank.Text.Length,0);}
         Check(TextOf("first-code")=="23 - 5","entered expression");
-        var enter=new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(box),Environment.TickCount,Key.Enter);
-        enter.RoutedEvent=Keyboard.PreviewKeyDownEvent;box.RaiseEvent(enter);
+        var enter=new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(blank),Environment.TickCount,Key.Enter);
+        enter.RoutedEvent=Keyboard.PreviewKeyDownEvent;blank.RaiseEvent(enter);
         Check(enter.Handled,"Enter runs code");
         await Await(()=>Element("first-open")!=null,"running the typed line");
         Console.WriteLine("Initial expression to new scene: "+watch.ElapsedMilliseconds+" ms");
@@ -78,16 +127,31 @@ partial class VerifyNative {
             Snap("first-"+size.Width);
             OnScreen("first-code","first-run","first-frame","first-feedback","first-clock","first-arrival","first-open","first-why");
         }
+        Click("first-original");
+        OnScreen("first-open","first-run","first-original","first-edited","first-why");
+        Snap("first-small-compare");
+        Click("first-edited");
+        await TryCut("23 - 8 = 15");
+        await Task.Delay(100);
+        OnScreen("first-code","first-run","first-example","first-feedback","first-why");
+        Check(blank.SelectedText==" = 15"&&TextOf("first-example").Contains("23 - 8"),"select only the suffix including its space");
+        Check(blank.ExtentWidth<=blank.ViewportWidth+1,"full equation fits narrow screen");
+        Snap("first-small-error");
+        await TryCut("２３－８＝１５");await Task.Delay(100);
+        Check(blank.SelectedText=="＝１５"&&blank.ExtentWidth<=blank.ViewportWidth+1,"full-width equation fits narrow screen");
+        Snap("first-small-ime");
         win.Width=Math.Min(1230,SystemParameters.WorkArea.Width);win.Height=Math.Min(810,SystemParameters.WorkArea.Height);
         win.UpdateLayout();
         foreach(string bad in new[]{"","23 - 5 = 18","2 +","23 - 30","23.5","0","1/0","23秒","/*","while(1){}"}){
             await TryCut(bad);
             Check(Element("first-open")==null&&TextOf("first-feedback").Contains("再试")&&
                 TextOf("first-arrival").Contains("00:18"),"explain invalid input and preserve film "+bad);
-            if(bad=="23 - 5 = 18")Snap("first-help");
+            if(bad=="23 - 5 = 18"){await Task.Delay(100);Snap("first-help");}
         }
         await TryCut("23");
         Check(Element("first-open")==null&&TextOf("first-scene").Contains("江面"),"unchanged cut not a success");
+        await TryCut("23 -");
+        Check(blank.SelectionLength==0&&blank.CaretIndex==4,"unfinished line stays editable after Enter");
         await TryCut("２３－５");
         Check(TextOf("first-arrival").Contains("00:18"),"Chinese keyboard");
         await TryCut("(11+4)*1");

@@ -70,9 +70,12 @@ internal static class FirstUse {
         Mark("tram at 00:18, duration 01:35");
         Require(Clock.Elapsed.TotalSeconds<300,"First code-to-film budget exceeded");
         Click(Ready(app,"first-original"));Text(app,"first-scene","江面");
+        Text(app,"first-feedback","原片");Text(app,"first-why","我的版本");
         Click(Ready(app,"first-edited"));Text(app,"first-scene","电车");
+        Text(app,"first-why","原片");
         value.SetValue("23 - 8");Click(Ready(app,"first-run"));
         Text(app,"first-arrival","00:15");Text(app,"first-total","01:32");
+        Text(app,"first-why","剪辑单");Text(app,"first-why","00:15");
         Click(Ready(app,"first-open"));
         Text(app,"playing-clock","00:15 / 01:32");
         Mark("second change reached the real chapter editor");

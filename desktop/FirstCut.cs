@@ -19,7 +19,12 @@ namespace Zhihuo {
         void OpenFirstCut(){
             Begin(false,intro:true);current=null;
             if(state.firstCut==null)state.firstCut=new FirstCutDraft();
-            var lesson=new FirstCut(course.sampleClips,state.firstCut,Changed,seconds=>{
+            var lesson=new FirstCut(course.sampleClips,state.firstCut,()=>{
+                // Returning from the editor and writing again starts a new draft.
+                // Opening the lesson alone should not change an existing user's landing page.
+                if(state.lastProject==null&&state.delivery==null)state.firstCut.resume=true;
+                Changed();
+            },seconds=>{
                 LeaveFirstCut();
                 // Work on a copy. An existing course project or sent checklist stays intact.
                 previewRows=ExampleClips();sceneIds.Clear();job=null;
@@ -60,8 +65,8 @@ namespace Zhihuo {
             if(draft.seconds<=0||draft.seconds>=original||String.IsNullOrWhiteSpace(draft.applied)||
                draft.applied.Length>40){draft.seconds=0;draft.applied="";}
 
-            title=Ui.Text("让电车提前 5 秒出场",29,Ui.Ink,true);
-            task=Ui.Text("夜游短片先拍江面，再拍电车。把开场从 "+original+" 秒剪到 "+goal+" 秒，看看同一秒的画面有什么不同。",15,Ui.Muted);
+            title=Ui.Text("",29,Ui.Ink,true);Ui.Id(title,"first-title");
+            task=Ui.Text("",15,Ui.Muted);
             Children.Add(title);Children.Add(Ui.Gap(task,20));
             pair=Ui.Cols(-.92,18,-1.3);Children.Add(pair);
             var panel=Ui.Stack();
@@ -69,25 +74,24 @@ namespace Zhihuo {
             Ui.Put(label,Ui.Text("写一行 JavaScript",17,Ui.Ink,true),0);
             reset=Ui.Button("重新开始",Reset,"first-reset","quiet");
             reset.FontSize=13;Ui.Put(label,reset,1);panel.Children.Add(label);
-            example=Ui.Text("框里写 ",16,Ui.Ink);
-            example.Inlines.Add(new System.Windows.Documents.Run(original+" - 5"){
-                FontFamily=Ui.Mono,FontSize=18,FontWeight=FontWeights.Bold,Foreground=Ui.B(Ui.Jade)});
-            example.Inlines.Add("，点「运行代码」。");
+            example=Ui.Text("",16,Ui.Ink);Ui.Id(example,"first-example");
             panel.Children.Add(example);
-            help=Ui.Text("中间的 - 是减号，空格可以省略。",13,Ui.Muted);
+            help=Ui.Text("",13,Ui.Muted);
             panel.Children.Add(help);
 
             var line=Ui.Cols(0,-1,0);
             prefix=Ui.Text("const 开场秒数 = ",16,Ui.Amber,false,true);
             Ui.Put(line,prefix,0);
             input=Ui.Field(draft.expression,"first-code",Edit);
-            input.FontSize=20;input.Foreground=Ui.B(Ui.Jade);
-            input.MaxLength=40;input.Padding=new Thickness(8,7,8,7);
+            input.Foreground=Ui.B(Ui.Jade);input.MaxLength=40;
+            // On .NET Framework the highlight also paints over the selected glyphs.
+            input.SelectionBrush=Ui.B("#E9963E");input.SelectionOpacity=.32;
+            input.IsInactiveSelectionHighlightEnabled=true;
             input.VerticalContentAlignment=VerticalAlignment.Center;
             input.BorderBrush=Ui.B("#B78552");input.Background=Ui.B("#101720");
             input.GotKeyboardFocus+=(s,e)=>input.BorderBrush=Ui.B(Ui.Amber);
             input.LostKeyboardFocus+=(s,e)=>input.BorderBrush=Ui.B("#78614B");
-            AutomationProperties.SetName(input,"开场秒数，输入 "+original+" 减 5");
+            AutomationProperties.SetName(input,"开场秒数");
             AutomationProperties.SetHelpText(input,"输入算式后按回车运行。");
             input.PreviewKeyDown+=(s,e)=>{
                 if(e.Key==Key.Enter){e.Handled=true;Run();}
@@ -117,13 +121,17 @@ namespace Zhihuo {
             Ui.Put(actions,carry,1);
             codePanel=Ui.Card(panel,Ui.Panel,22,12);Ui.Put(pair,codePanel,0);
             preview=new CutPreview(sample,goal);Ui.Put(pair,preview,2);
+            preview.Compared+=mine=>{
+                // Looking at an older frame must not dismiss a newer edit or error.
+                if(carry.IsEnabled)Success(mine);
+            };
             preview.Show(draft.seconds);
             if(draft.seconds>0&&draft.expression==draft.applied)Success();
             else ExplainEdit();
             Loaded+=(s,e)=>{
                 if(!IsLoaded)return;
                 input.Focus();Keyboard.Focus(input);
-                input.SelectAll();
+                input.Select(input.Text.Length,0);
             };
             Unloaded+=(s,e)=>{revision++;};
         }
@@ -140,6 +148,8 @@ namespace Zhihuo {
             example.Margin=new Thickness(0,small?4:14,0,1);
             help.Margin=new Thickness(0,0,0,small?8:18);
             prefix.FontSize=width<800?13:16;
+            input.FontSize=width<800?16:20;
+            input.Padding=width<800?new Thickness(4,8,4,8):new Thickness(8,7,8,7);
             feedback.FontSize=small?14:17;
             feedback.LineHeight=small?21:26;
             explanation.FontSize=small?13:14;
@@ -173,23 +183,59 @@ namespace Zhihuo {
             enter.Visibility=canOpen?Visibility.Collapsed:Visibility.Visible;
             preview.MarkPending(!canOpen&&draft.seconds>0);
         }
+        void Prompt(string start,string code,string end,string hint){
+            example.Inlines.Clear();
+            example.Inlines.Add(start);
+            if(code.Length>0)example.Inlines.Add(new System.Windows.Documents.Run(code){
+                FontFamily=Ui.Mono,FontSize=18,FontWeight=FontWeights.Bold,Foreground=Ui.B(Ui.Jade)});
+            example.Inlines.Add(end);
+            help.Text=hint;
+            AutomationProperties.SetHelpText(input,start+code+end+" "+hint);
+        }
+        static bool MissingOperand(string expr){
+            return expr.Length>0&&"+-*/%(".Contains(expr.Last());
+        }
         void ExplainEdit(){
-            if(draft.seconds>0){
+            bool hasEdit=draft.seconds>0;
+            title.Text=hasEdit?"试试不同的开场时长":"让电车提前 5 秒出场";
+            task.Text=hasEdit?"改动算式，再运行一次。电车什么时候出现，由你写的代码决定。":
+                "夜游短片先拍江面，再拍电车。把开场从 "+original+" 秒剪到 "+goal+" 秒，看看同一秒的画面有什么不同。";
+            if(draft.seconds==goal)Prompt("再试试 ",original+" - 8","。","改好算式，按回车看电车提前了几秒。");
+            else if(hasEdit)Prompt("输入新算式，按回车运行。","","","开场可以是 1 到 "+original+" 之间的整数秒。");
+            else Prompt("框里写 ",original+" - 5","，点「运行代码」。","中间的 - 是减号，空格可以省略。");
+            if(MissingOperand(Normalize(input.Text))){
+                Message("算式还没写完","在末尾补上数字，再按回车。",Ui.Amber);
+            }else if(hasEdit){
                 Message("代码已修改，等待运行","再点「运行代码」，看看电车从哪一秒出现。",Ui.Amber);
             }else{
                 Message("现在看第 "+goal+" 秒","原片里还是江面。等到第 "+original+" 秒，电车才会出现。",Ui.Amber);
             }
         }
-        void Success(){
+        void Success(bool mine=true){
             int earlier=original-draft.seconds;
             bool target=draft.seconds==goal;
+            string time=Exercises.Stamp(draft.seconds);
+            title.Text="你让电车提前了 "+earlier+" 秒";
+            task.Text="在 "+time+" 对比两个版本。原片还是江面，你的版本已经切到了电车。";
+            if(target)Prompt("再试试 ",original+" - 8","。","改好算式，按回车看电车提前了几秒。");
+            else Prompt("你可以继续改动算式。","","","结果是新的开场时长，单位是秒。");
+            carry.Content=mine?"带到剪辑单  →":draft.seconds+" 秒版 → 剪辑单";
+            if(!mine){
+                Message("原片的开场有 "+original+" 秒","点「我的版本」，看同一秒的电车。",Ui.Amber,true);
+                reading.Text="原片保留原来的时长。带到剪辑单的是你写的 "+draft.seconds+" 秒开场。";
+                return;
+            }
             Message("开场 "+draft.seconds+" 秒   ·   电车提前了 "+earlier+" 秒",target?
-                "点「原片」对比画面，再试 "+original+" - 8。":
-                "再试试 "+original+" - 5，正好提前 5 秒。",
-                Ui.Jade,true);
+                "点「原片」，看看同一秒的江面。":
+                "点「带到剪辑单」，找找 "+time+" 的第二章。",Ui.Jade,true);
         }
-        void ExplainError(string message){
-            Message("再试一下",message,Ui.Red);input.Focus();input.SelectAll();
+        void ExplainError(string message,int selectFrom=0){
+            Message("再试一下",message,Ui.Red);
+            input.Focus();input.Select(selectFrom,input.Text.Length-selectFrom);
+        }
+        static bool Arithmetic(string expr){
+            return expr.Length<=40&&expr.All(c=>"0123456789 +-*/().%".Contains(c))&&
+                !expr.Contains("/*")&&!expr.Contains("//");
         }
         static string Normalize(string text){
             // Accept the punctuation produced by common Chinese input methods.
@@ -201,10 +247,22 @@ namespace Zhihuo {
             string source=input.Text,expr=Normalize(source);
             string exampleText=original+" - 5";
             if(expr.Length==0){ExplainError("输入 "+exampleText+"，再按回车。数字之间要有减号。");return;}
-            if(expr.Contains("=")){ExplainError("不用写等号和答案。只输入 "+exampleText+"，让电脑算出结果。");return;}
-            if(expr.Length>40||expr.Any(c=>!"0123456789 +-*/().%".Contains(c))||
-               expr.Contains("/*")||expr.Contains("//")){
+            int equals=source.IndexOfAny(new[]{'=','＝'});
+            if(equals>=0){
+                string left=source.Substring(0,equals).TrimEnd();
+                string formula=Normalize(left);
+                if(formula.Length>0&&Arithmetic(formula)&&!MissingOperand(formula)){
+                    if(formula.Length<=12)Prompt("只保留 ",formula,"。","等号和后面的答案已选中。");
+                    else Prompt("只保留算式，答案让电脑算。","","","等号和后面的内容已选中。");
+                    ExplainError("按退格键（Backspace），再按回车。",left.Length);
+                }else ExplainError("只写算式，不需要等号。比如 "+exampleText+"。");
+                return;
+            }
+            if(!Arithmetic(expr)){
                 ExplainError("只写数字和运算符。试试 "+exampleText+"，不用输入“秒”。");return;
+            }
+            if(MissingOperand(expr)){
+                ExplainError("在末尾补上数字，再按回车。",source.Length);return;
             }
             int ticket=++revision;
             Busy(true);Message("正在计算开场时长…","",Ui.Muted);
@@ -223,6 +281,7 @@ namespace Zhihuo {
             }
             if(seconds==original){
                 draft.seconds=0;draft.applied="";save();preview.Show(0);
+                ExplainEdit();
                 Message("开场还是 "+original+" 秒","试试 "+exampleText+"，让电车提前 5 秒出现。",Ui.Amber);return;
             }
             draft.applied=source;draft.seconds=seconds;save();

@@ -15,6 +15,7 @@ namespace Zhihuo {
         readonly int goal,original,rest;
         int edited;
         bool useEdit,pending;
+        internal event Action<bool> Compared;
         readonly NightShot shot=new NightShot{CropToFit=true};
         readonly TextBlock scene,clock,arrival,length,caption;
         readonly Button before,after,replay;
@@ -37,8 +38,8 @@ namespace Zhihuo {
                 Height=i==1?new GridLength(1,GridUnitType.Star):GridLength.Auto});
             var top=Ui.Cols(-1,0,0);
             caption=Ui.Text("夜游短片",17,Ui.Ink,true);Ui.Put(top,caption,0);
-            before=Ui.Button("原片",()=>SelectCut(false),"first-original");
-            after=Ui.Button("我的版本",()=>SelectCut(true),"first-edited");
+            before=Ui.Button("原片",()=>Compare(false),"first-original");
+            after=Ui.Button("我的版本",()=>Compare(true),"first-edited");
             foreach(var b in new[]{before,after}){
                 b.Padding=new Thickness(12,6,12,6);b.FontSize=13;
                 b.Margin=new Thickness(6,0,0,0);b.VerticalAlignment=VerticalAlignment.Center;
@@ -103,6 +104,10 @@ namespace Zhihuo {
         }
         internal void Show(int seconds){
             edited=seconds;after.IsEnabled=edited>0;SelectCut(edited>0);
+        }
+        void Compare(bool mine){
+            SelectCut(mine);
+            if(Compared!=null)Compared(mine);
         }
         void SelectCut(bool changed){
             Stop();useEdit=changed;

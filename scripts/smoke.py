@@ -35,6 +35,7 @@ checks = Path(scratch.name)
 print("Isolated test:", checks, flush=True)
 verifier = compile_verifier(checks)
 for subfolder, modes in (("first-cut",("first-code","first-restore","first-home")),
+                         ("continued-cut",("first-compare","first-continue","first-home-again")),
                          ("skip",("first-skip","first-skipped")),
                          ("delivery",("delivery","delivery-restore")), ("checklist",("board","board-restore")), ("editing", ("editor",)), ("starts-first", ("full","restore")), ("stamp-first", ("reverse",)), ("old-profile", ("legacy",))):
     target=checks/subfolder
@@ -60,6 +61,7 @@ for subfolder, modes in (("first-cut",("first-code","first-restore","first-home"
         data.mkdir()
         (data/"progress-v1.json").write_text(json.dumps(previous),encoding="utf-8")
     for mode in modes:
+        print("Running native scenario:",mode,flush=True)
         subprocess.run([str(target/"Verify.exe"),mode],cwd=target,check=True,timeout=90)
 
 # Reopen the same binary and profile while publishing successive text revisions.
