@@ -12,7 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-class VerifyNative {
+partial class VerifyNative {
     static Window win;
     static string folder,mode,stage;
     static int result=1;
@@ -32,6 +32,13 @@ class VerifyNative {
             timer.Stop();win=Application.Current.MainWindow;
             try {
                 win.Width=Math.Min(1230,SystemParameters.WorkArea.Width);win.Height=Math.Min(810,SystemParameters.WorkArea.Height);win.UpdateLayout();
+                if(mode.StartsWith("first-")){
+                    await FirstRun();
+                    result=0;Console.WriteLine("PASS "+mode);return;
+                }
+                if(mode=="legacy"||mode=="board"||mode.EndsWith("restore"))
+                    Check(Element("first-code")==null,"existing profiles open the project home");
+                if(Element("first-code")!=null)Click("nav-home");
                 Check(Element("home-map-chapters")!=null&&Element("home-start-board")!=null,"project home");
                 if(mode.StartsWith("delivery"))await Delivery();
                 else if(mode.StartsWith("board"))await Board();

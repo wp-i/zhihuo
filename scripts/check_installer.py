@@ -11,8 +11,8 @@ import time
 import winreg
 
 from check_payload import ROOT, check, run, version, windows_only
-from installer import sha256, wrap
-from release_common import link_target
+from installer import check_metadata, sha256, wrap
+from release_common import FX, link_target
 from verify_ui import compile_verifier
 
 
@@ -45,6 +45,20 @@ def setup(path, success=True):
     result = subprocess.run([path, "/S"], env=windows_only(), cwd=path.parent, timeout=75)
     if (result.returncode == 0) != success:
         raise RuntimeError(f"{path.name} returned {result.returncode}, expected success={success}")
+
+
+def interactive_setup(installer, scratch):
+    """Start the real default installer, then drive only its own accessible controls."""
+    driver = scratch / "FirstUse.exe"
+    subprocess.run([
+        FX / "csc.exe", "/nologo", "/target:exe", "/platform:x64", "/codepage:65001",
+        "/out:" + str(driver), "/warnaserror+", "/r:System.dll", "/r:System.Core.dll",
+        *("/r:" + str(FX / "WPF" / name) for name in (
+            "UIAutomationClient.dll", "UIAutomationTypes.dll", "WindowsBase.dll")),
+        ROOT / "tests/installation/FirstUse.cs",
+    ], check=True)
+    subprocess.run([driver, installer], cwd=scratch, timeout=330, check=True,
+                   env=dict(windows_only(), ZHIHUO_DISPOSABLE_USER="1"))
 
 
 def uninstall():
@@ -84,6 +98,7 @@ def verify_install(desktop, menu):
     assert key["UninstallString"] == f'"{REMOVE}"'
     assert key["QuietUninstallString"] == f'"{REMOVE}" /S'
     assert key["PackageSha256"] == sha256(APP) and REMOVE.is_file()
+    check_metadata([APP, REMOVE], version())
     assert (HOME / "LICENSE.txt").read_bytes() == (ROOT / "LICENSE").read_bytes()
     assert (HOME / "THIRD-PARTY-NOTICES.txt").read_bytes() == (ROOT / "vendor/NOTICES.txt").read_bytes()
     for shortcut in (menu, desktop):
@@ -115,12 +130,16 @@ def lifecycle(packages, upgrade):
             env = dict(windows_only(), ZHIHUO_DISPOSABLE_USER="1")
             subprocess.run([verifier, mode, "--installed"], env=env, cwd=scratch, timeout=120, check=True)
 
-        setup(installer)
+        interactive_setup(installer, scratch)
         verify_install(desktop, menu)
-        check(APP)
-        assert not PROFILE.exists(), "Installing and probing must not write a profile"
-        exercise("delivery")
         save = PROFILE / "progress-v1.json"
+        assert save.is_file()
+        saved = sha256(save)
+        check(APP)
+        assert sha256(save) == saved, "Probing must not change the learner profile"
+        initial = run(APP, "--local-status", scratch)
+        assert initial["completed"] == 0 and initial["drafts"] == 0
+        exercise("delivery")
         assert save.is_file()
         saved = sha256(save)
         setup(installer)

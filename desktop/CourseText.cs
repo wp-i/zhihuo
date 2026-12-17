@@ -84,7 +84,7 @@ namespace Zhihuo {
                 if(String.IsNullOrEmpty(root))return null;
                 string path=LocalPath(Path.Combine(root,"ZhiHuo-Setup.exe"),".exe");
                 var info=FileVersionInfo.GetVersionInfo(path);
-                if(info.ProductName!="枝火 · 前端工坊"||info.FileDescription!="枝火桌面安装程序")return null;
+                if((info.ProductName!="枝火"&&info.ProductName!="枝火 · 前端工坊")||info.FileDescription!="枝火桌面安装程序")return null;
                 var next=new Version(info.FileMajorPart,info.FileMinorPart,info.FileBuildPart,info.FilePrivatePart);
                 if(next<=Program.Self.GetName().Version)return null;
                 version=next;return path;

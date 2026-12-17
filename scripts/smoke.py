@@ -34,7 +34,9 @@ scratch = tempfile.TemporaryDirectory(prefix="zhihuo-ui-",dir=args.results.resol
 checks = Path(scratch.name)
 print("Isolated test:", checks, flush=True)
 verifier = compile_verifier(checks)
-for subfolder, modes in (("delivery",("delivery","delivery-restore")), ("checklist",("board","board-restore")), ("editing", ("editor",)), ("starts-first", ("full","restore")), ("stamp-first", ("reverse",)), ("old-profile", ("legacy",))):
+for subfolder, modes in (("first-cut",("first-code","first-restore","first-home")),
+                         ("skip",("first-skip","first-skipped")),
+                         ("delivery",("delivery","delivery-restore")), ("checklist",("board","board-restore")), ("editing", ("editor",)), ("starts-first", ("full","restore")), ("stamp-first", ("reverse",)), ("old-profile", ("legacy",))):
     target=checks/subfolder
     target.mkdir()
     copy_app(target)
@@ -71,7 +73,7 @@ copy_app(target)
 shutil.copy2(verifier,target/'Verify.exe')
 (target/'course-source.txt').write_text(str(pack),encoding='utf-16')
 installer=delivery/'ZhiHuo-Setup.exe'
-def installer_fixture(version,product='枝火 · 前端工坊'):
+def installer_fixture(version,product='枝火'):
     stub=checks/'InstallerVersionFixture.cs'
     stub.write_text('using System.Reflection;\n[assembly: AssemblyTitle("枝火桌面安装程序")]\n'
                     f'[assembly: AssemblyProduct("{product}")]\n[assembly: AssemblyFileVersion("{version}")]\n'

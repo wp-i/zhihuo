@@ -39,7 +39,7 @@ jobs:
           "MAKENSIS=$folder\makensis.exe" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
       - name: Compile and test the standalone workshop and build Setup
         run: python scripts/package_release.py
-      - name: Test install, launch, learning progress, upgrades, downgrade refusal and removal
+      - name: Time interactive Setup to first edit, then test progress, upgrade and removal
         run: python scripts/check_installer.py --disposable-user --upgrade
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -63,7 +63,7 @@ jobs:
         with:
           name: ZhiHuo-Windows-x64
           path: dist
-      - name: Test the downloaded installer on a fresh Windows account
+      - name: Repeat interactive first use with the downloaded installer on a fresh account
         run: python scripts/check_installer.py --disposable-user
 
   provenance:

@@ -12,6 +12,7 @@ namespace Zhihuo {
         static readonly DrawingGroup[] plates=new DrawingGroup[3];
         int scene;
         double time;
+        internal bool CropToFit {get;set;}
         internal void Seek(int number,double seconds){scene=number%3;time=seconds;InvalidateVisual();}
         static Point P(double x,double y){return new Point(x,y);}
         static void Box(DrawingContext dc,string color,double x,double y,double w,double h){
@@ -108,7 +109,10 @@ namespace Zhihuo {
         protected override void OnRender(DrawingContext dc){
             if(ActualWidth<=1||ActualHeight<=1)return;
             dc.PushClip(new RectangleGeometry(new Rect(0,0,ActualWidth,ActualHeight),9,9));
-            dc.PushTransform(new ScaleTransform(ActualWidth/800,ActualHeight/280));
+            double sx=ActualWidth/800,sy=ActualHeight/280;
+            if(CropToFit)sx=sy=Math.Max(sx,sy);
+            dc.PushTransform(new TranslateTransform((ActualWidth-800*sx)/2,(ActualHeight-280*sy)/2));
+            dc.PushTransform(new ScaleTransform(sx,sy));
             dc.PushTransform(new TranslateTransform(9*Math.Sin(time*.065),0));
             dc.DrawDrawing(plates[scene]??(plates[scene]=Plate(scene)));
             dc.Pop();
@@ -135,7 +139,7 @@ namespace Zhihuo {
                     Bar(dc,"#587E9C",dx,dy,dx+14+6*Math.Sin(time+i),dy,1.3);
                 }
             }
-            dc.Pop();dc.Pop();
+            dc.Pop();dc.Pop();dc.Pop();
         }
     }
 

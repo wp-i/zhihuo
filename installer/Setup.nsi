@@ -20,10 +20,10 @@ OutFile "${DELIVERY}"
 InstallDir "$LOCALAPPDATA\Programs\ZhiHuo"
 BrandingText "枝火  ·  Windows x64"
 VIProductVersion "${VERSION}.0"
-VIAddVersionKey /LANG=2052 "ProductName" "枝火 · 前端工坊"
+VIAddVersionKey /LANG=2052 "ProductName" "枝火"
 VIAddVersionKey /LANG=2052 "FileDescription" "枝火桌面安装程序"
 VIAddVersionKey /LANG=2052 "FileVersion" "${VERSION}.0"
-VIAddVersionKey /LANG=2052 "ProductVersion" "${VERSION}"
+VIAddVersionKey /LANG=2052 "ProductVersion" "${VERSION}.0"
 VIAddVersionKey /LANG=2052 "LegalCopyright" "© 2026 ZhiHuo contributors"
 
 !define MUI_ICON "${WORKSHOP_ICON}"
@@ -65,7 +65,7 @@ Function .onInit
 FunctionEnd
 
 Function ShowOptions
-    !insertmacro MUI_HEADER_TEXT "枝火 · 前端工坊   ${VERSION}" "只为当前账户安装，无需管理员权限。"
+    !insertmacro MUI_HEADER_TEXT "枝火 · 前端工坊   ${VERSION} 测试版" "此测试包未签名。只为当前账户安装，无需管理员权限。"
     nsDialogs::Create 1018
     Pop $0
     ${If} $0 == error
@@ -74,9 +74,9 @@ Function ShowOptions
     ${NSD_CreateIcon} 0 4u 24u 24u ""
     Pop $0
     ${NSD_SetIconFromInstaller} $0 $1
-    ${NSD_CreateLabel} 33u 4u 265u 14u "用 JavaScript 制作视频章节生成器和发布检查单。"
+    ${NSD_CreateLabel} 33u 4u 265u 14u "第一次写代码？用一行减法，让电车提前 5 秒出场。"
     Pop $0
-    ${NSD_CreateLabel} 33u 20u 265u 14u "内含编辑器和 12 个练习，安装后可离线使用。"
+    ${NSD_CreateLabel} 33u 20u 265u 14u "内置 12 个练习。无需账号和开发工具，可离线使用。"
     Pop $0
     ${NSD_CreateLabel} 0 44u 100% 13u "安装位置"
     Pop $0

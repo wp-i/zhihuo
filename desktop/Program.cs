@@ -13,8 +13,8 @@ using System.Windows.Media;
 
 [assembly: AssemblyTitle("枝火 · 前端工坊")]
 [assembly: AssemblyProduct("枝火")]
-[assembly: AssemblyVersion("0.6.6.0")]
-[assembly: AssemblyFileVersion("0.6.6.0")]
+[assembly: AssemblyVersion("0.7.0.0")]
+[assembly: AssemblyFileVersion("0.7.0.0")]
 
 namespace Zhihuo {
     public static class WorkshopApplication {

@@ -7,14 +7,16 @@ using System.Windows.Controls;
 namespace Zhihuo {
     internal sealed partial class Workshop {
         Lesson videoDraft;
-        void OpenPreview(bool reset=true,string exercise=null){
+        bool fromFirstCut;
+        void OpenPreview(bool reset=true,string exercise=null,bool fromIntro=false){
+            if(reset||fromIntro)fromFirstCut=fromIntro;
             videoDraft=exercise==null?null:course.Get(exercise);
             if(reset||previewRows==null){previewRows=ExampleClips();sceneIds.Clear();job=null;}
             OpenComposition(true);
         }
         void OpenProduct(){
             if(!state.Done("chapters")){ShowMap("chapters");return;}
-            videoDraft=null;job=null;OpenComposition(false);
+            videoDraft=null;job=null;fromFirstCut=false;OpenComposition(false);
         }
         void OpenComposition(bool preview){
             current=course.Get("chapters");
@@ -27,10 +29,10 @@ namespace Zhihuo {
             var header=Ui.Cols(-1,0);
             var title=Ui.Stack();
             title.Children.Add(Ui.Gap(Ui.Text(videoDraft!=null?"试用草稿 · "+videoDraft.name:preview?"夜游短片  /  编排章节":"视频章节生成器",27,Ui.Ink,true),4));
-            title.Children.Add(Ui.Text(videoDraft!=null?"修改素材，查看 "+videoDraft.fn+" 的调用结果。这里只用到你的草稿、已通过的前置函数和示例代码。":preview?"编辑希望剪短开场 5 秒。改完后点第二章，确认能直接看到街景，再送去发布检查。":
+            title.Children.Add(Ui.Text(videoDraft!=null?"修改素材，查看 "+videoDraft.fn+" 的调用结果。这里只用到你的草稿、已通过的前置函数和示例代码。":preview&&fromFirstCut?"你的开场已带到剪辑单。点「街头漫步」看看电车，再对照下方的原链接和新链接。":preview?"编辑希望剪短开场 5 秒。改完后点第二章，确认能直接看到街景，再送去发布检查。":
                 "按成片顺序填写每一段在原素材中的入点和出点。右侧用你通过验收的函数生成章节。",14,Ui.Muted));
             Ui.Put(header,title,0);
-            var action=videoDraft!=null?Ui.Button("← 继续写代码",()=>OpenLab(videoDraft.id,job),"draft-back"):preview?Ui.Button("查看技能树",()=>ShowMap(state.selected),"preview-back"):
+            var action=videoDraft!=null?Ui.Button("← 继续写代码",()=>OpenLab(videoDraft.id,job),"draft-back"):preview&&fromFirstCut?Ui.Button("← 第一行代码",OpenFirstCut,"first-back"):preview?Ui.Button("查看技能树",()=>ShowMap(state.selected),"preview-back"):
                 Ui.Button("查看我的代码",()=>OpenLab("chapters"),"edit-product");
             action.VerticalAlignment=VerticalAlignment.Center;Ui.Put(header,action,1);
             body.Children.Add(Ui.Gap(header,13));
@@ -94,6 +96,7 @@ namespace Zhihuo {
             if(previewing){
                 var opening=clips.FirstOrDefault();
                 previewTrim.IsEnabled=opening!=null&&opening.outSec-opening.inSec>=5;
+                previewTrim.Content=fromFirstCut&&opening!=null&&opening.outSec!=course.sampleClips[0].outSec?"再剪短 5 秒":"剪短开场 5 秒";
                 if(videoDraft==null){
                     trial=new Report{rows=new[]{new Row{value=(string)expected,type="string",pass=true}}};
                     DrawResult();return;

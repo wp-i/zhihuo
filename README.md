@@ -14,7 +14,7 @@
 
 ## 快速开始
 
-### 直接安装
+### 直接安装正式版 0.6.6
 
 1. 下载 [ZhiHuo-Setup-0.6.6-x64.exe](https://github.com/wp-i/zhihuo/releases/download/v0.6.6/ZhiHuo-Setup-0.6.6-x64.exe)。也可以在 [发布页](https://github.com/wp-i/zhihuo/releases/tag/v0.6.6) 的 **Assets** 中找到它。无需下载 `Source code` 压缩包。
 2. 双击安装包，选择是否创建桌面快捷方式，点「安装」。安装只影响当前账户，无需管理员权限。保留「安装完成后打开枝火」勾选即可直接进入应用。
@@ -24,7 +24,7 @@
 
 **系统要求**　Windows 10 或 11 的 x64 电脑，需要 .NET Framework 4.8 或更高版本。[Windows 10 22H2 和 Windows 11 已内置所需运行环境](https://learn.microsoft.com/zh-cn/dotnet/framework/install/on-windows-and-server)。安装包会在写入应用前检查系统架构和运行环境。
 
-安装包未使用 Windows 代码签名证书，系统可能显示「未知发布者」。可核对 [SHA-256 校验文件](https://github.com/wp-i/zhihuo/releases/download/v0.6.6/SHA256SUMS.txt) 和 [GitHub 构建来源证明](https://github.com/wp-i/zhihuo/attestations/82720478)。
+安装包未使用 Windows 代码签名证书，系统可能显示「未知发布者」。可核对 [SHA-256 校验文件](https://github.com/wp-i/zhihuo/releases/download/v0.6.6/SHA256SUMS.txt) 和 [GitHub 构建来源证明](https://github.com/wp-i/zhihuo/attestations/82720478)。[Code signing policy 与隐私说明](docs/code-signing.md)
 
 <details>
 <summary>下载校验与 Windows 提示</summary>
@@ -118,6 +118,20 @@ Get-FileHash .\ZhiHuo-Setup-0.6.6-x64.exe -Algorithm SHA256
 
 下面的命令供开发者使用。安装版用户无需执行这些步骤。
 
+### 开发版 0.7.0 的第一行代码
+
+此体验在主分支测试中。上方的 **0.6.6 正式版** 仍从「我的项目」开始，暂不包含这节入门练习。
+
+1. 用新存档启动，直接进入「让电车提前 5 秒出场」。已有存档可从「我的项目 → 第一行代码」进入。
+2. 在空框输入 `23 - 5`，点「运行代码」或按 Enter。代码把开场改成 18 秒，画面停在 `00:18`。切换「原片」和「我的版本」，对比江面与电车。
+3. 把算式改成 `23 - 8` 再运行。电车会从 `00:15` 出现，全片缩短到 `01:32`。点「带到剪辑单」核对实际章节。
+
+| 运行前，第 18 秒是江面 | 运行后，同一秒已是电车 |
+| --- | --- |
+| ![空白输入框和原片预览](docs/first-before.png) | ![输入 23 减 5 后的短片预览](docs/first-after.png) |
+
+首课使用与正式练习相同的本地 JavaScript 引擎。它只接受简单算式，结果要在 1 到 23 秒之间且为整数。输入和上一次有效结果会在本机保留。首课不会替你通过技能树里的练习，也不会改写已有作品。
+
 ### 从源码运行
 
 需要 Windows x64、.NET Framework 4.8 或更高版本、Git 和 Python 3.10 或更高版本。在已登录的 Windows 桌面中打开 PowerShell，选择可写目录。下面的 `--install` 会编译程序、运行界面测试，在源码目录创建应用并尝试设置桌面快捷方式。如果已经使用安装版，可直接跳到「构建安装包」或「仅编译桌面组件」，避免创建第二份日常入口。
@@ -153,7 +167,9 @@ py -3 -X utf8 scripts/package_release.py --out dist
 
 脚本在临时目录编译独立程序，用内置引擎执行两套练习的用例，再运行 WPF 界面测试。通过后在 `dist` 生成安装包和 `SHA256SUMS.txt`，不会在构建机上安装应用。重复构建时请指定新的输出目录。
 
-[Windows installer 工作流](.github/workflows/windows-installer.yml) 可手动运行。它还会在一次性 Windows 账户中测试安装、重装、升级、拒绝降级、运行中保护、存档恢复与卸载，并在另一台机器上重新测试同一份安装包。**请勿在日常账户运行 `check_installer.py`**，该脚本会实际创建快捷方式、写入测试进度并卸载应用。
+[Windows installer 工作流](.github/workflows/windows-installer.yml) 可手动运行。它在两个一次性 Windows 账户中测试同一份安装包。计时从启动安装程序开始，经过点击安装、自动打开应用、输入算式和运行代码，到第 18 秒的画面变为电车为止。自动化用时必须低于 5 分钟，不计网络下载和用户阅读时间。工作流还会测试重装、升级、拒绝降级、运行中保护、存档恢复与卸载，不会发布 Release。
+
+**请勿在日常账户运行 `check_installer.py`**，该脚本会实际创建快捷方式、写入测试进度并卸载应用。
 
 ### 仅编译桌面组件
 

@@ -54,7 +54,13 @@ namespace Zhihuo {
                 && (filter=="all"||filter=="done"||filter=="open");
         }
     }
+    public class FirstCutDraft {
+        public bool resume;
+        public string expression="",applied="";
+        public int seconds;
+    }
     public class Progress {
+        public FirstCutDraft firstCut;
         public string boardLast="clean", lastProject;
         public BoardView myBoard=new BoardView();
         public ReviewPacket delivery;
@@ -108,7 +114,7 @@ namespace Zhihuo {
                 try {var state=Json.Read<Progress>(File.ReadAllText(p,Encoding.UTF8));if(state!=null && state.version==1){state.Normalize();return state;}}
                 catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}
             }
-            return new Progress{curriculum=3};
+            return new Progress{curriculum=3,firstCut=new FirstCutDraft{resume=true}};
         }
         internal void Save(Progress state) {
             var temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
@@ -139,6 +145,13 @@ namespace Zhihuo {
             }
             using(var writer=new StreamWriter(Console.OpenStandardOutput(),Utf8))writer.Write(answer);
             return 0;
+        }
+        internal static Task<Report> Opening(string expression) {
+            // Use the same isolated JavaScript runtime as the rest of the course.
+            var unit=new {name="opening",helpers=new string[0],
+                code="function opening() { const 开场秒数 = ("+expression+"); return 开场秒数; }"};
+            string request=Json.Write(new{program=new[]{unit},cases=new[]{new Case{args=new object[0]}}});
+            return Task.Run(()=>RunIsolated(request));
         }
         internal static Task<Report> Run(Course course,Progress state,Lesson n,string draft,Case[] cases,bool verify) {
             var units=course.Helpers(n.id,state).Concat(new[]{n}).Select(l=>new {

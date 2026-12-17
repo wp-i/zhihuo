@@ -53,7 +53,10 @@ namespace Zhihuo {
                 if(editor!=null&&editor.IsKeyboardFocusWithin&&e.Key==Key.Escape){e.Handled=true;runButton.Focus();}
             };
             SizeChanged+=(s,e)=>{ResizeMap();ResizeLab();};
-            shell.Background=Ui.B(Ui.Bg);Content=shell;ShowHome();
+            shell.Background=Ui.B(Ui.Bg);Content=shell;
+            if(state.firstCut!=null&&state.firstCut.resume&&state.lastProject==null&&state.delivery==null)
+                OpenFirstCut();
+            else ShowHome();
         }
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
         void Changed(){dirty=true;saveTimer.Stop();saveTimer.Start();}
@@ -64,7 +67,8 @@ namespace Zhihuo {
             if(saveLabel!=null){saveLabel.Text=saveFailed?"●  未能保存本次进度":"●  进度保存在本机";saveLabel.Foreground=Ui.B(saveFailed?Ui.Red:Ui.Dim);}
         }
         string Status(string id){return state.Done(id)?"done":state.legacyAccess.Contains(id)||course.Get(id).deps.All(state.Done)?"ready":"locked";}
-        void Begin(bool lab,bool product=false,bool board=false,bool home=false) {
+        void Begin(bool lab,bool product=false,bool board=false,bool home=false,bool intro=false) {
+            firstCutVisible=intro;
             StopFilm();shot=null;reviewing=false;fromDelivery=false;reviewSide=null;jobFields=null;
             boardActive=board;atHome=home;
             inLab=lab;inProduct=product;inCourseOptions=false;
@@ -81,7 +85,10 @@ namespace Zhihuo {
             versions.ToolTip="版本与更新";System.Windows.Automation.AutomationProperties.SetName(versions,"版本与更新");Ui.Put(top,versions,1);
             var homeLink=Ui.Button("我的项目",ShowHome,"nav-home",home?"on":"quiet");
             homeLink.VerticalAlignment=VerticalAlignment.Center;Ui.Put(top,homeLink,2);
-            if(!home){
+            if(intro){
+                var first=Ui.Text("第一行代码",14,Ui.Amber,true);
+                first.Margin=new Thickness(14,0,0,0);Ui.Put(top,first,3);
+            }else if(!home){
                 var map=Ui.Button(board?"清单技能树":"章节技能树",()=>{if(board)ShowMap(BoardFocus(),true);else ShowMap(state.selected);},"nav-map",lab||product?"quiet":"on");
                 map.VerticalAlignment=VerticalAlignment.Center;map.Margin=new Thickness(5,0,0,0);Ui.Put(top,map,3);
                 bool complete=state.Done(board?"board":"chapters");
@@ -104,10 +111,10 @@ namespace Zhihuo {
         void ShowCourseOptions(){
             if(inCourseOptions)return;
             string exercise=videoDraft==null?null:videoDraft.id;
-            bool wasHome=atHome,board=boardActive;
+            bool wasHome=atHome,board=boardActive,wasFirst=firstCutVisible;
             bool wasReview=reviewing,wasAssignment=fromDelivery;var assignment=job;string previous=board&&current!=null?current.id:state.selected;bool lab=inLab,product=inProduct,preview=inProduct&&(board?boardSample:previewing);
             Begin(false,false,false,true);inCourseOptions=true;
-            var back=Ui.Button("← 返回",()=>{if(wasHome)ShowHome();else if(board){if(product)OpenBoardProduct(preview,wasReview);else if(lab)OpenBoardLab(previous,wasAssignment);else ShowMap(previous,true);}else if(preview)OpenPreview(false,exercise);else if(product)OpenProduct();else if(lab)OpenLab(previous,assignment);else ShowMap(previous);},"course-back","quiet");
+            var back=Ui.Button("← 返回",()=>{if(wasFirst)OpenFirstCut();else if(wasHome)ShowHome();else if(board){if(product)OpenBoardProduct(preview,wasReview);else if(lab)OpenBoardLab(previous,wasAssignment);else ShowMap(previous,true);}else if(preview)OpenPreview(false,exercise);else if(product)OpenProduct();else if(lab)OpenLab(previous,assignment);else ShowMap(previous);},"course-back","quiet");
             back.HorizontalAlignment=HorizontalAlignment.Left;body.Children.Add(Ui.Gap(back,6));
             body.Children.Add(Ui.Gap(Ui.Text("版本与更新",28,Ui.Ink,true),15));
             var p=Ui.Stack();

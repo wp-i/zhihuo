@@ -27,6 +27,7 @@ namespace Zhihuo {
             return list.FirstOrDefault(l=>ready(l)&&l.deps.Contains(last.id))??list.FirstOrDefault(ready)??list.Last();
         }
         void ShowHome() {
+            LeaveFirstCut();
             Begin(false,false,false,true);current=null;
             body.MaxWidth=1190;
             bool recentBoard=state.lastProject=="board";
@@ -38,11 +39,14 @@ namespace Zhihuo {
                 brief=left>0?"上次送检的版本还有 "+left+" 项待核对，检查单和发布稿已经保留。":"所有跳转位置都已核对。可以复制发布稿，也可以回到剪辑单继续修改。";
             }
             heading.Children.Add(Ui.Text(brief,14,Ui.Muted));
-            var lead=Ui.Cols(-1,0);
+            var lead=Ui.Cols(-1,0,0);
+            var firstLine=Ui.Button("第一行代码",OpenFirstCut,"home-first-cut","quiet");
+            firstLine.Margin=new Thickness(8,0,10,0);firstLine.VerticalAlignment=VerticalAlignment.Center;
+            Ui.Put(lead,firstLine,1);
             var jump=Ui.Button(state.delivery==null?"体验完整交付   →":"继续发布检查   →",()=>{
                 if(state.delivery==null)OpenPreview();else OpenBoardProduct(true,true);
             },"home-delivery","primary");jump.VerticalAlignment=VerticalAlignment.Center;
-            Ui.Put(lead,heading,0);Ui.Put(lead,jump,1);body.Children.Add(Ui.Gap(lead,20));
+            Ui.Put(lead,heading,0);Ui.Put(lead,jump,2);body.Children.Add(Ui.Gap(lead,20));
             var grid=Ui.Cols(-1,20,-1);body.Children.Add(grid);
             var first=ProjectCard(false,!recentBoard);
             var second=ProjectCard(true,recentBoard);
