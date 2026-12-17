@@ -1,6 +1,7 @@
 """Exercise the real Setup in a NEW, DISPOSABLE Windows user account only."""
 import argparse
 import ctypes
+import json
 import os
 from pathlib import Path
 import shutil
@@ -134,6 +135,8 @@ def lifecycle(packages, upgrade):
         verify_install(desktop, menu)
         save = PROFILE / "progress-v1.json"
         assert save.is_file()
+        cut = json.loads(save.read_text(encoding="utf-8"))["firstCut"]
+        assert cut["expression"] == cut["applied"] == "23 - 8" and cut["seconds"] == 15 and not cut["resume"]
         saved = sha256(save)
         check(APP)
         assert sha256(save) == saved, "Probing must not change the learner profile"

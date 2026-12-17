@@ -14,7 +14,7 @@ namespace Zhihuo {
         readonly Clip[] sample;
         readonly int goal,original,rest;
         int edited;
-        bool useEdit;
+        bool useEdit,pending;
         readonly NightShot shot=new NightShot{CropToFit=true};
         readonly TextBlock scene,clock,arrival,length,caption;
         readonly Button before,after,replay;
@@ -98,13 +98,15 @@ namespace Zhihuo {
             timer.Stop();watch.Reset();replay.Content="▶  看切换";
         }
         internal void MarkPending(bool editedSinceRun){
-            caption.Text=editedSinceRun?"上次结果":"夜游短片";
+            pending=editedSinceRun;
+            caption.Text=pending&&useEdit?"上次结果":"夜游短片";
         }
         internal void Show(int seconds){
             edited=seconds;after.IsEnabled=edited>0;SelectCut(edited>0);
         }
         void SelectCut(bool changed){
             Stop();useEdit=changed;
+            MarkPending(pending);
             foreach(var b in new[]{before,after}){
                 bool active=useEdit==(b==after);
                 b.Foreground=Ui.B(active?Ui.Amber:Ui.Muted);

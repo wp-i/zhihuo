@@ -115,6 +115,9 @@ internal static class FirstUse {
             return null;
         },"Setup did not launch the workshop");
         using(var process=Process.GetProcessById(window.Current.ProcessId)){
+            // Setup is the parent. Retain our own handle while the child is
+            // alive so Windows can still return its exit code after Close().
+            Require(process.Handle!=IntPtr.Zero,"Could not track the workshop process");
             Exercise(window);
             Require(process.WaitForExit(15000)&&process.ExitCode==0,"Workshop did not close normally");
         }

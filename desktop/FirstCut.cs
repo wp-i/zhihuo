@@ -169,12 +169,13 @@ namespace Zhihuo {
                 "代码先算出 "+draft.seconds+"，再把这个数存到「开场秒数」里。开场一结束，下一幕的电车就出现了。":
                 "等号左边的「开场秒数」是一个名字。你只要写出右边的算式，电脑就会把结果用在这段短片里。";
             carry.Visibility=canOpen?Visibility.Visible:Visibility.Collapsed;
+            carry.IsEnabled=canOpen;
             enter.Visibility=canOpen?Visibility.Collapsed:Visibility.Visible;
             preview.MarkPending(!canOpen&&draft.seconds>0);
         }
         void ExplainEdit(){
             if(draft.seconds>0){
-                Message("代码已修改，等待运行","画面保留上次的结果。再运行一次，看看电车从哪一秒出现。",Ui.Amber);
+                Message("代码已修改，等待运行","再点「运行代码」，看看电车从哪一秒出现。",Ui.Amber);
             }else{
                 Message("现在看第 "+goal+" 秒","原片里还是江面。等到第 "+original+" 秒，电车才会出现。",Ui.Amber);
             }

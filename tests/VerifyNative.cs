@@ -199,7 +199,7 @@ partial class VerifyNative {
     static void Snap(string name){
         win.UpdateLayout();var el=(FrameworkElement)win.Content;
         var bounds=new Rect(0,0,el.ActualWidth,el.ActualHeight);var scene=new DrawingVisual();
-        using(var dc=scene.RenderOpen()){dc.DrawRectangle(win.Background,null,bounds);dc.DrawRectangle(new VisualBrush(el){Stretch=Stretch.Fill},null,bounds);}
+        using(var dc=scene.RenderOpen()){dc.DrawRectangle(win.Background,null,bounds);dc.DrawRectangle(new VisualBrush(el){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=bounds,Stretch=Stretch.Fill},null,bounds);}
         var bitmap=new RenderTargetBitmap((int)el.ActualWidth,(int)el.ActualHeight,96,96,PixelFormats.Pbgra32);bitmap.Render(scene);
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bitmap));using(var f=File.Create(Path.Combine(folder,name+".png")))png.Save(f);
     }
