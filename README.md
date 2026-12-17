@@ -2,7 +2,9 @@
 
 用 JavaScript 给一支夜游短片编排章节，再做一张发布检查单。枝火把这两个作品拆成 12 个练习。你写的函数通过验收后，就能用来生成时间目录、添加任务、切换勾选和筛选待办。
 
-**Windows x64 · 0.6.6 · [MIT](LICENSE)**　[查看 Windows 安装包](https://github.com/wp-i/zhihuo/releases)
+**[下载 Windows x64 安装包 · 0.6.6](https://github.com/wp-i/zhihuo/releases/download/v0.6.6/ZhiHuo-Setup-0.6.6-x64.exe)**　·　[发布说明](https://github.com/wp-i/zhihuo/releases/tag/v0.6.6)　·　[MIT](LICENSE)
+
+下载一个文件，双击安装即可离线练习。自带编辑器和 JavaScript 引擎，无需配置开发环境。
 
 [快速开始](#快速开始) · [体验一次改稿](#用一次改稿体验作品) · [两棵技能树](#两棵技能树) · [编写与调试](#编写与调试) · [开发与验证](#开发与验证)
 
@@ -14,23 +16,31 @@
 
 ### 直接安装
 
-1. 在 [GitHub Releases](https://github.com/wp-i/zhihuo/releases) 的 **Assets** 中选择 `ZhiHuo-Setup-0.6.6-x64.exe`。仅下载这一个文件即可，`Source code` 压缩包供开发者使用。
+1. 下载 [ZhiHuo-Setup-0.6.6-x64.exe](https://github.com/wp-i/zhihuo/releases/download/v0.6.6/ZhiHuo-Setup-0.6.6-x64.exe)。也可以在 [发布页](https://github.com/wp-i/zhihuo/releases/tag/v0.6.6) 的 **Assets** 中找到它。无需下载 `Source code` 压缩包。
 2. 双击安装包，选择是否创建桌面快捷方式，点「安装」。安装只影响当前账户，无需管理员权限。保留「安装完成后打开枝火」勾选即可直接进入应用。
 3. 在「我的项目」点 **体验完整交付**，再点 **剪短开场 5 秒**。对照原链接 `00:23` 和新链接 `00:18`，看看电车镜头发生了什么变化。
 
-课程、代码编辑器和 JavaScript 引擎都在安装包内。下载完成后即可离线安装和练习，无需 Git、Python、Node.js、浏览器插件或开发工具。示例画面由程序在本地绘制，当前不支持导入和导出视频文件。
+无需 Git、Python、Node.js 或浏览器插件。示例画面由程序在本地绘制，当前不支持导入和导出视频文件。
 
 **系统要求**　Windows 10 或 11 的 x64 电脑，需要 .NET Framework 4.8 或更高版本。[Windows 10 22H2 和 Windows 11 已内置所需运行环境](https://learn.microsoft.com/zh-cn/dotnet/framework/install/on-windows-and-server)。安装包会在写入应用前检查系统架构和运行环境。
+
+安装包未使用 Windows 代码签名证书，系统可能显示「未知发布者」。可核对 [SHA-256 校验文件](https://github.com/wp-i/zhihuo/releases/download/v0.6.6/SHA256SUMS.txt) 和 [GitHub 构建来源证明](https://github.com/wp-i/zhihuo/attestations/82720478)。
 
 <details>
 <summary>下载校验与 Windows 提示</summary>
 
-本版未使用 Windows 代码签名证书，Windows 可能显示「未知发布者」。请从本仓库下载，核对文件名和发布页的 SHA-256。遇到来源不明、校验值不符或系统拦截的文件，请停止安装。
+请从本仓库下载。遇到来源不明、校验值不符或系统拦截的文件，请停止安装。
 
 在下载目录打开 PowerShell，可用下面的命令查看校验值。对照同一版本的 `SHA256SUMS.txt`，两者应完全相同，字母大小写不限。
 
 ```powershell
 Get-FileHash .\ZhiHuo-Setup-0.6.6-x64.exe -Algorithm SHA256
+```
+
+[本次构建和测试](https://github.com/wp-i/zhihuo/actions/runs/50007365391)验证了 12 个练习的 61 个用例、原生界面、升级与卸载。两台 Windows 测试机核验的文件均为 848,433 字节，SHA-256 为
+
+```text
+3cde78a9ec19ddaec4522cce810512d6ee2659314a442feb20475df92f6d84f8
 ```
 
 </details>
