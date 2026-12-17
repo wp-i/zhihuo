@@ -62,14 +62,24 @@ def interactive_setup(installer, scratch):
                    env=dict(windows_only(), ZHIHUO_DISPOSABLE_USER="1"))
 
 
-def uninstall():
+def uninstall(*owned_links, keep=()):
     setup(REMOVE)
-    # NSIS normally relaunches the uninstaller from a temporary folder.
-    for _ in range(200):
-        if not REMOVE.exists() and not APP.exists() and registration() is None:
+    # NSIS relaunches from a temporary directory. The helper drops its
+    # registration before removing the owned links and the staging folder.
+    # Wait for the full postcondition, including any unrelated files we kept.
+    deadline = time.monotonic() + 20
+    while True:
+        pending = [p for p in (APP, REMOVE, *owned_links) if p.exists()]
+        registered = registration() is not None
+        try:
+            contents_ok = set(HOME.iterdir()) == set(keep) if keep else not HOME.exists()
+        except FileNotFoundError:
+            contents_ok = False
+        if not pending and not registered and contents_ok:
             return
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"Uninstall incomplete: {pending=}, {registered=}, {contents_ok=}")
         time.sleep(0.1)
-    raise RuntimeError("Uninstall did not complete")
 
 
 def older_build(directory):
@@ -167,7 +177,7 @@ def lifecycle(packages, upgrade):
 
         unrelated = HOME / "personal-note.txt"
         unrelated.write_bytes(b"keep")
-        uninstall()
+        uninstall(desktop, menu, keep=(unrelated,))
         assert not desktop.exists() and not menu.exists() and sha256(save) == saved
         assert unrelated.read_bytes() == b"keep"
         assert sorted(HOME.iterdir()) == [unrelated]
@@ -185,7 +195,7 @@ def lifecycle(packages, upgrade):
             verify_install(desktop, menu)
             assert sha256(save) == saved
             assert run(APP, "--local-status", scratch)["completed"] == status["completed"]
-            uninstall()
+            uninstall(desktop, menu)
             print("PASS upgrade from lower-version fixture, downgrade rejected", flush=True)
 
         desktop.write_bytes(b"existing file")
@@ -193,7 +203,7 @@ def lifecycle(packages, upgrade):
         assert desktop.read_bytes() == b"existing file"
         assert Path(link_target(menu) or "") == APP
         assert run(APP, "--local-status", scratch)["drafts"] == status["drafts"]
-        uninstall()
+        uninstall(menu)
         assert desktop.read_bytes() == b"existing file" and not menu.exists()
         assert sha256(save) == saved and not HOME.exists()
         desktop.unlink()
