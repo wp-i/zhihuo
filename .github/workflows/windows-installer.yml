@@ -1,0 +1,91 @@
+name: Windows installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Prepare build tools on the disposable runner
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.txt
+          if ($LASTEXITCODE) { throw "Python build dependency failed" }
+          # SHA-256 from microsoft/winget-pkgs, manifests/n/NSIS/NSIS/3.13
+          $url = 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13-setup.exe'
+          $tool = Join-Path $env:RUNNER_TEMP 'nsis-3.13-setup.exe'
+          curl.exe --fail --location --retry 3 --silent --show-error $url -o $tool
+          if ($LASTEXITCODE -or (Get-FileHash $tool -Algorithm SHA256).Hash -ne 'DB9A1038BBC0E53FEF24F423FD609979BD578E942F1BE1198DB186D1C42652A3') {
+            throw 'Unexpected NSIS distribution'
+          }
+          $folder = Join-Path $env:RUNNER_TEMP 'NSIS'
+          $install = Start-Process -FilePath $tool -ArgumentList "/S /D=$folder" -WindowStyle Hidden -PassThru -Wait
+          if ($install.ExitCode -ne 0) { throw 'NSIS installation failed' }
+          "MAKENSIS=$folder\makensis.exe" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Compile and test the standalone workshop and build Setup
+        run: python scripts/package_release.py
+      - name: Test install, launch, learning progress, upgrades, downgrade refusal and removal
+        run: python scripts/check_installer.py --disposable-user --upgrade
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ZhiHuo-Windows-x64
+          path: |
+            dist/ZhiHuo-Setup-*-x64.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  clean-install:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ZhiHuo-Windows-x64
+          path: dist
+      - name: Test the downloaded installer on a fresh Windows account
+        run: python scripts/check_installer.py --disposable-user
+
+  provenance:
+    needs: clean-install
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ZhiHuo-Windows-x64
+          path: dist
+      - name: Verify the exact tested bytes
+        working-directory: dist
+        run: sha256sum --check SHA256SUMS.txt
+      - name: Attest the tested Windows installer
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/ZhiHuo-Setup-*-x64.exe

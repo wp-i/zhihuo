@@ -1,61 +1,138 @@
 Unicode true
 RequestExecutionLevel user
 ManifestDPIAware true
+ManifestSupportedOS Win10
+CRCCheck force
+SetCompressor /SOLID lzma
+AutoCloseWindow true
+ShowInstDetails nevershow
+ShowUninstDetails nevershow
+
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
-!define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ZhiHuoWorkshop"
+!include "x64.nsh"
+!include "WinVer.nsh"
+!include "nsDialogs.nsh"
 
 Name "枝火 · 前端工坊"
-Caption "枝火 ${VERSION}"
+Caption "枝火 ${VERSION} 安装程序"
 OutFile "${DELIVERY}"
 InstallDir "$LOCALAPPDATA\Programs\ZhiHuo"
-Icon "${WORKSHOP_ICON}"
-UninstallIcon "${WORKSHOP_ICON}"
-SetCompressor /SOLID lzma
+BrandingText "枝火  ·  Windows x64"
 VIProductVersion "${VERSION}.0"
-VIAddVersionKey "ProductName" "枝火 · 前端工坊"
-VIAddVersionKey "FileDescription" "枝火桌面安装程序"
-VIAddVersionKey "FileVersion" "${VERSION}.0"
-VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "LegalCopyright" "枝火"
+VIAddVersionKey /LANG=2052 "ProductName" "枝火 · 前端工坊"
+VIAddVersionKey /LANG=2052 "FileDescription" "枝火桌面安装程序"
+VIAddVersionKey /LANG=2052 "FileVersion" "${VERSION}.0"
+VIAddVersionKey /LANG=2052 "ProductVersion" "${VERSION}"
+VIAddVersionKey /LANG=2052 "LegalCopyright" "© 2026 ZhiHuo contributors"
 
-!define MUI_WELCOMEPAGE_TITLE "安装或升级枝火 ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "用 JavaScript 写一张交互清单，或做一个视频章节生成器。旧版的进度和草稿会继续使用。$\r$\n$\r$\n从桌面或开始菜单打开时，枝火会同步本机目录里经签名的新版。可在「版本与更新」中关闭。无需管理员权限，也不联网。"
-!define MUI_PAGE_CUSTOMFUNCTION_SHOW WelcomeShow
-!insertmacro MUI_PAGE_WELCOME
+!define MUI_ICON "${WORKSHOP_ICON}"
+!define MUI_UNICON "${WORKSHOP_ICON}"
+Page custom ShowOptions ReadOptions
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_TITLE "枝火已就绪"
-!define MUI_FINISHPAGE_TEXT "从桌面打开「枝火」，在「我的项目」里继续写代码或试用作品。"
-!define MUI_FINISHPAGE_RUN "$INSTDIR\ZhiHuo.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "打开枝火"
-!insertmacro MUI_PAGE_FINISH
-!define MUI_UNCONFIRMPAGE_TEXT_TOP "卸载当前账户的枝火。练习进度和草稿会保留。"
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "卸载当前账户的枝火和对应的快捷方式。学习进度、个人清单和草稿会保留，重新安装后可以继续使用。"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "SimpChinese"
 
-Function WelcomeShow
-    GetDlgItem $0 $HWNDPARENT 1
-    SendMessage $0 ${WM_SETTEXT} 0 "STR:安装 / 升级"
-FunctionEnd
+Var DesktopOption
+Var OpenOption
+Var DesktopChecked
+Var OpenChecked
 
-Section
+Function .onInit
     SetShellVarContext current
     SetRegView 64
+    ; Fixed per-user path, including for silent installs.
+    StrCpy $INSTDIR "$LOCALAPPDATA\Programs\ZhiHuo"
+    SetErrorLevel 1
+    ${IfNot} ${IsNativeAMD64}
+    ${OrIfNot} ${AtLeastWin10}
+        MessageBox MB_OK|MB_ICONEXCLAMATION "请在 Windows 10 或 Windows 11 的 x64 电脑上安装枝火。" /SD IDOK
+        Abort
+    ${EndIf}
+    ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" "Release"
+    ${If} $0 < 528040
+        MessageBox MB_OK|MB_ICONEXCLAMATION "枝火需要 .NET Framework 4.8 或更高版本。请先更新 Windows，再运行此安装包。无需安装开发工具。" /SD IDOK
+        Abort
+    ${EndIf}
+    StrCpy $DesktopChecked 1
+    StrCpy $OpenChecked 0
+    ${If} ${FileExists} "$INSTDIR\ZhiHuo.exe"
+    ${AndIfNot} ${FileExists} "$DESKTOP\枝火.lnk"
+        StrCpy $DesktopChecked 0
+    ${EndIf}
+FunctionEnd
+
+Function ShowOptions
+    !insertmacro MUI_HEADER_TEXT "枝火 · 前端工坊   ${VERSION}" "只为当前账户安装，无需管理员权限。"
+    nsDialogs::Create 1018
+    Pop $0
+    ${If} $0 == error
+        Abort
+    ${EndIf}
+    ${NSD_CreateIcon} 0 4u 24u 24u ""
+    Pop $0
+    ${NSD_SetIconFromInstaller} $0 $1
+    ${NSD_CreateLabel} 33u 4u 265u 14u "用 JavaScript 制作视频章节生成器和发布检查单。"
+    Pop $0
+    ${NSD_CreateLabel} 33u 20u 265u 14u "内含编辑器和 12 个练习，安装后可离线使用。"
+    Pop $0
+    ${NSD_CreateLabel} 0 44u 100% 13u "安装位置"
+    Pop $0
+    ${NSD_CreateLabel} 0 58u 100% 26u "$INSTDIR"
+    Pop $0
+    ${NSD_CreateLabel} 0 87u 100% 15u "从开始菜单打开枝火。更新时会保留练习进度和草稿。"
+    Pop $0
+    ${NSD_CreateCheckbox} 0 106u 100% 14u "在桌面创建快捷方式"
+    Pop $DesktopOption
+    ${NSD_SetState} $DesktopOption $DesktopChecked
+    ${NSD_CreateCheckbox} 0 124u 100% 14u "安装完成后打开枝火"
+    Pop $OpenOption
+    ${NSD_Check} $OpenOption
+    nsDialogs::Show
+    ${NSD_FreeIcon} $1
+FunctionEnd
+
+Function ReadOptions
+    ${NSD_GetState} $DesktopOption $DesktopChecked
+    ${NSD_GetState} $OpenOption $OpenChecked
+FunctionEnd
+
+Function .onInstSuccess
+    IfSilent done
+    ${If} $OpenChecked == 1
+        SetOutPath "$INSTDIR"
+        Exec '"$INSTDIR\ZhiHuo.exe"'
+        IfErrors 0 done
+        MessageBox MB_OK|MB_ICONEXCLAMATION "已安装枝火。请从开始菜单打开，或检查程序文件是否可用。"
+    ${EndIf}
+done:
+FunctionEnd
+
+; The same checked helper owns installation and removal. It only accepts
+; this user's canonical directory, never a path supplied via /D or _?=.
+!macro Apply ACTION
     SetErrorLevel 1
     InitPluginsDir
     SetOutPath "$PLUGINSDIR"
+    ClearErrors
     File /oname=InstallFile.exe "${HELPER}"
-    File /oname=ZhiHuo.exe "${WORKSHOP}"
-    StrCpy $1 "未能写入程序。请确认安装目录可用，然后重试。"
+    !if "${ACTION}" == "install"
+        File /oname=ZhiHuo.exe "${WORKSHOP}"
+        File /oname=LICENSE.txt "..\LICENSE"
+        File /oname=THIRD-PARTY-NOTICES.txt "..\vendor\NOTICES.txt"
+        WriteUninstaller "$PLUGINSDIR\Uninstall.exe"
+    !endif
+    StrCpy $1 "未能完成操作。请检查磁盘空间、文件权限和安装目录，再试一次。"
+    IfErrors failed
 retry:
     ClearErrors
-    ExecWait '"$PLUGINSDIR\InstallFile.exe" "$PLUGINSDIR\ZhiHuo.exe" "$INSTDIR\ZhiHuo.exe" "${SHA256}"' $0
+    ExecWait '"$PLUGINSDIR\InstallFile.exe" ${ACTION} "$INSTDIR" "${SHA256}" "$DesktopChecked"' $0
     IfErrors failed
     ${If} $0 == 3
-        MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "请先关闭正在使用的枝火窗口，再点「重试」继续升级。" /SD IDCANCEL IDRETRY retry
-        StrCpy $1 "枝火仍在运行。关闭窗口后可以重新打开安装包。"
-        Goto failed
+        MessageBox MB_RETRYCANCEL|MB_ICONINFORMATION "请先保存练习并关闭枝火，再点「重试」。" /SD IDCANCEL IDRETRY retry
+        Abort "枝火仍在运行，操作已取消。"
     ${ElseIf} $0 == 4
         StrCpy $1 "这台电脑已经安装了更高版本的枝火。"
         Goto failed
@@ -63,62 +140,30 @@ retry:
         StrCpy $1 "另一个枝火安装窗口正在运行。请等待它结束。"
         Goto failed
     ${ElseIf} $0 == 2
-        StrCpy $1 "安装包中的程序未能通过完整性检查。请重新获取安装包。"
+        StrCpy $1 "程序没有通过完整性检查，请从 GitHub Releases 重新下载安装包。"
         Goto failed
+    ${ElseIf} $0 == 6
+        StrCpy $1 "安装位置或版本记录与当前安装包不符。请先检查「已安装的应用」中的枝火和 $INSTDIR，保留已有文件。"
+        Goto failed
+    ${ElseIf} $0 == 7
+        MessageBox MB_OK|MB_ICONINFORMATION "枝火已安装。部分快捷方式同名或无法写入，原文件已保留。也可直接打开 $INSTDIR\ZhiHuo.exe。" /SD IDOK
     ${ElseIf} $0 != 0
         Goto failed
     ${EndIf}
-    SetOutPath "$INSTDIR"
-    ClearErrors
-    File /oname=ZhiHuoStart.exe "${LOCAL_LAUNCHER}"
-    IfErrors failed
-    WriteUninstaller "$INSTDIR\Uninstall.exe"
-    ${If} ${FileExists} "$EXEDIR\courses\javascript-text.json"
-        FileOpen $2 "$INSTDIR\course-source.new" w
-        IfErrors failed
-        FileWriteWord $2 0xFEFF
-        FileWriteUTF16LE $2 "$EXEDIR\courses\javascript-text.json"
-        FileClose $2
-        IfErrors failed
-        System::Call 'kernel32::MoveFileExW(w "$INSTDIR\course-source.new", w "$INSTDIR\course-source.txt", i 9)i.r3'
-        StrCmp $3 0 failed
-    ${EndIf}
-    CreateShortcut "$DESKTOP\枝火.lnk" "$INSTDIR\ZhiHuoStart.exe" "" "$INSTDIR\ZhiHuo.exe" 0 SW_SHOWNORMAL "" "枝火 · 前端工坊"
-    CreateShortcut "$SMPROGRAMS\枝火.lnk" "$INSTDIR\ZhiHuoStart.exe" "" "$INSTDIR\ZhiHuo.exe" 0 SW_SHOWNORMAL "" "枝火 · 前端工坊"
-    WriteRegStr HKCU "${REGKEY}" "DisplayName" "枝火 · 前端工坊"
-    WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "${VERSION}"
-    WriteRegStr HKCU "${REGKEY}" "DisplayIcon" "$INSTDIR\ZhiHuo.exe"
-    WriteRegStr HKCU "${REGKEY}" "InstallLocation" "$INSTDIR"
-    WriteRegStr HKCU "${REGKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-    WriteRegDWORD HKCU "${REGKEY}" "NoModify" 1
-    WriteRegDWORD HKCU "${REGKEY}" "NoRepair" 1
-    StrCpy $1 "程序已更新，但桌面入口或卸载信息未能写入。请重新运行安装以修复入口。"
-    IfErrors failed
     SetErrorLevel 0
     Goto done
 failed:
     MessageBox MB_OK|MB_ICONEXCLAMATION "$1" /SD IDOK
     Abort "$1"
 done:
+!macroend
+
+Section
+    !insertmacro Apply "install"
 SectionEnd
 
 Section "Uninstall"
     SetShellVarContext current
-    SetRegView 64
-    ClearErrors
-    Delete "$INSTDIR\ZhiHuo.exe"
-    IfErrors 0 +3
-        MessageBox MB_OK|MB_ICONINFORMATION "请关闭枝火窗口后再卸载。" /SD IDOK
-        Abort
-    Delete "$DESKTOP\枝火.lnk"
-    Delete "$SMPROGRAMS\枝火.lnk"
-    Delete "$INSTDIR\Uninstall.exe"
-    Delete "$INSTDIR\ZhiHuoStart.exe"
-    Delete "$INSTDIR\ZhiHuo.previous"
-    Delete "$INSTDIR\failed-update.txt"
-    Delete "$INSTDIR\manual-updates.flag"
-    Delete "$INSTDIR\course-source.txt"
-    Delete "$INSTDIR\course-source.new"
-    DeleteRegKey HKCU "${REGKEY}"
-    RMDir "$INSTDIR"
+    StrCpy $DesktopChecked 0
+    !insertmacro Apply "remove"
 SectionEnd

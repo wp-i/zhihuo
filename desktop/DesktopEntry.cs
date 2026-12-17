@@ -81,7 +81,9 @@ namespace Zhihuo {
                 File.Move(stage,Link);
             } finally {if(File.Exists(stage))File.Delete(stage);}
         }
-        internal string Install(){
+        // Start menu and desktop links in the packaged edition share the same
+        // collision checks. Only the workspace edition needs a desktop receipt.
+        internal string EnsureShortcut(){
             string state=Inspect();
             if(state=="missing"){
                 try{Create();}
@@ -91,6 +93,10 @@ namespace Zhihuo {
                 }
             }
             state=Inspect();
+            return state;
+        }
+        internal string Install(){
+            string state=EnsureShortcut();
             if(state=="linked"&&!File.Exists(receipt)){
                 try{
                     using(var f=new FileStream(receipt,FileMode.CreateNew,FileAccess.Write,FileShare.None))

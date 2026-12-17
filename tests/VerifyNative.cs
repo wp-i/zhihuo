@@ -44,8 +44,15 @@ class VerifyNative {
             } catch(Exception ex){Console.WriteLine("FAIL "+stage+" "+ex);result=1;}
             finally{win.Close();}
         };timer.Start();
-        var assembly=Assembly.LoadFile(Path.Combine(folder,"ZhiHuo.exe"));
-        assembly.EntryPoint.Invoke(null,new object[]{mode=="restore"&&!File.Exists(Path.Combine(folder,"current.sha256"))?new string[0]:new[]{"--portable"}});
+        // Only the explicit installer lifecycle test in a disposable account
+        // may exercise the installed EXE with the default Windows profile.
+        bool installed=args.Length==2&&args[1]=="--installed";
+        if(installed&&(!mode.StartsWith("delivery")||Environment.GetEnvironmentVariable("ZHIHUO_DISPOSABLE_USER")!="1"))
+            throw new InvalidOperationException("Expected the isolated installer test");
+        var dir=installed?Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","ZhiHuo"):folder;
+        var assembly=Assembly.LoadFile(Path.Combine(dir,"ZhiHuo.exe"));
+        bool normal=installed||(mode=="restore"&&!File.Exists(Path.Combine(folder,"current.sha256")));
+        assembly.EntryPoint.Invoke(null,new object[]{normal?new string[0]:new[]{"--portable"}});
         return result;
     }
     static IEnumerable<DependencyObject> Tree(DependencyObject root){

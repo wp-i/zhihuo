@@ -9,6 +9,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from course_text import export_text
 from release_common import BASE
+from verify_ui import compile_verifier
 
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -32,12 +33,7 @@ fx = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319"
 scratch = tempfile.TemporaryDirectory(prefix="zhihuo-ui-",dir=args.results.resolve() if args.results else None)
 checks = Path(scratch.name)
 print("Isolated test:", checks, flush=True)
-verifier = checks / "Verify.exe"
-command = [str(fx/"csc.exe"), "/nologo", "/target:exe", "/platform:x64", "/codepage:65001", "/out:"+str(verifier),
-           "/r:System.dll", "/r:System.Core.dll", "/r:System.Xaml.dll"]
-command += ["/r:"+str(fx/"WPF"/name) for name in ("WindowsBase.dll","PresentationCore.dll","PresentationFramework.dll","UIAutomationTypes.dll")]
-command += ["/r:"+str(root/"vendor/ICSharpCode.AvalonEdit.dll")]
-subprocess.run(command+[str(p) for p in sorted((root/"tests").glob("*.cs"))], check=True)
+verifier = compile_verifier(checks)
 for subfolder, modes in (("delivery",("delivery","delivery-restore")), ("checklist",("board","board-restore")), ("editing", ("editor",)), ("starts-first", ("full","restore")), ("stamp-first", ("reverse",)), ("old-profile", ("legacy",))):
     target=checks/subfolder
     target.mkdir()
